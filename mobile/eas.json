@@ -7,21 +7,32 @@
     "development": {
       "developmentClient": true,
       "distribution": "internal",
-      "env": { "EXPO_PUBLIC_API_URL": "https://arsenalativo.com.br/api" }
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://arsenalativo.com.br/api"
+      }
     },
     "preview": {
       "distribution": "internal",
-      "env": { "EXPO_PUBLIC_API_URL": "https://arsenalativo.com.br/api" }
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://arsenalativo.com.br/api"
+      }
     },
     "production": {
       "autoIncrement": true,
-      "env": { "EXPO_PUBLIC_API_URL": "https://arsenalativo.com.br/api" }
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://arsenalativo.com.br/api"
+      }
     }
   },
   "submit": {
     "production": {
-      "ios": {},
-      "android": { "track": "internal", "releaseStatus": "draft" }
+      "ios": {
+        "ascAppId": "6840432000"
+      },
+      "android": {
+        "track": "internal",
+        "releaseStatus": "draft"
+      }
     }
   }
 }
