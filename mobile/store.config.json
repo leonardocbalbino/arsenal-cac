@@ -1,0 +1,20 @@
+{
+  "configVersion": 0,
+  "apple": {
+    "copyright": "2026 Arsenal Ativo",
+    "categories": ["UTILITIES", "PRODUCTIVITY"],
+    "info": {
+      "pt-BR": {
+        "title": "Arsenal Ativo",
+        "subtitle": "Acervo, prazos e habitualidade",
+        "promoText": "Vencimentos de CR, CRAF e guias com aviso automático, habitualidade comprovada e carteiras prontas para fiscalização.",
+        "description": "O Arsenal Ativo organiza a vida do CAC — colecionador, atirador desportivo e caçador — num só lugar.\n\nNUNCA PERCA UM PRAZO\nCR, CRAF, guias de tráfego, filiações a clubes, atestados e exames com data de validade. O app avisa automaticamente antes de cada vencimento e mostra tudo o que está em dia, vencendo ou vencido.\n\nHABITUALIDADE COMPROVADA\nRegistre cada sessão de treino com as armas usadas e a munição gasta. Acompanhe a meta do período e gere o comprovante pronto para apresentar.\n\nCARTEIRAS NA PALMA DA MÃO\nModo apresentação em tela cheia com brilho máximo para mostrar CR, filiação e registros numa fiscalização.\n\nACERVO E MUNIÇÃO\nCadastro de armas com fotos e CRAF, saldo de munição por calibre, histórico de compras e uso.\n\nDOSSIÊ EM PDF\nExporte todo o seu acervo e documentação num único PDF.\n\nPRIVACIDADE\nSeus dados são só seus: sem anúncios, sem rastreamento, com bloqueio por Face ID e exclusão da conta a qualquer momento pelo próprio app.\n\nO Arsenal Ativo é uma ferramenta de organização pessoal e não substitui documentos oficiais nem tem vínculo com o Exército Brasileiro ou a Polícia Federal.",
+        "keywords": ["CAC", "atirador", "caçador", "colecionador", "CR", "CRAF", "guia de tráfego", "habitualidade", "munição", "acervo", "clube de tiro"],
+        "releaseNotes": "Primeira versão do Arsenal Ativo.",
+        "marketingUrl": "https://arsenalativo.com.br",
+        "supportUrl": "https://arsenalativo.com.br/suporte",
+        "privacyPolicyUrl": "https://arsenalativo.com.br/privacidade"
+      }
+    }
+  }
+}
