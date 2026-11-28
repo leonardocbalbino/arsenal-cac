@@ -125,12 +125,50 @@ export interface Dashboard {
   documentosProximosVencimento: Documento[];
 }
 
+export interface SerieSemanal {
+  semana: string;
+  total: number;
+}
+
 export interface AdminStats {
+  geradoEm: string;
   totalUsuarios: number;
   totalArmas: number;
   totalDocumentos: number;
+  totalSessoesTreino: number;
   novosUsuarios30Dias: number;
+  ativos7Dias: number;
+  ativos30Dias: number;
+  documentosVencidos: number;
+  documentosVencendo30Dias: number;
+  sessoes30Dias: number;
+  municaoUsada30Dias: number;
+  cadastrosPorSemana: SerieSemanal[];
+  sessoesPorSemana: SerieSemanal[];
+  usuariosPorPlataforma: { plataforma: string; total: number }[];
   usuariosPorCategoria: { categoria: string; total: number }[];
   armasPorModelo: { marca: string; modelo: string; total: number }[];
   armasPorCalibre: { calibre: string; total: number }[];
+  documentosPorTipo: { tipo: string; total: number }[];
+}
+
+export interface AdminUsuario {
+  id: string;
+  nome: string;
+  email: string;
+  categoriaCac: string | null;
+  role: "USER" | "ADMIN";
+  criadoEm: string;
+  ultimoAcessoEm: string | null;
+  ultimaPlataforma: string | null;
+  totalArmas: number;
+  totalDocumentos: number;
+  totalSessoes: number;
+}
+
+export interface AdminUsuariosPage {
+  total: number;
+  pagina: number;
+  porPagina: number;
+  itens: AdminUsuario[];
 }

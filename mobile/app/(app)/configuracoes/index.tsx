@@ -4,7 +4,7 @@ import { useRouter } from 'expo-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import * as LocalAuthentication from 'expo-local-authentication';
 import { BackLink, Button, Card, Field, ls } from '@/components/ui';
-import { getPerfil, updatePerfil } from '@/api/auth';
+import { excluirConta, getPerfil, updatePerfil } from '@/api/auth';
 import { useAuthStore } from '@/store/authStore';
 import { useLockStore } from '@/store/lockStore';
 import { baixarDossie } from '@/api/relatorios';
@@ -40,6 +40,16 @@ export default function ConfiguracoesScreen() {
     });
   }
 
+  const excluir = useMutation({
+    mutationFn: excluirConta,
+    onSuccess: () => {
+      queryClient.clear();
+      signOut();
+      router.replace('/(auth)/login');
+    },
+    onError: () => Alert.alert('Erro', 'Não foi possível excluir a conta agora. Tente novamente.'),
+  });
+
   async function alternarBiometria(valor: boolean) {
     if (valor) {
       const suportado = await LocalAuthentication.hasHardwareAsync();
@@ -67,6 +77,17 @@ export default function ConfiguracoesScreen() {
         },
       },
     ]);
+  }
+
+  function handleExcluirConta() {
+    Alert.alert(
+      'Excluir conta',
+      'Todos os seus dados serão apagados permanentemente. Deseja continuar?',
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        { text: 'Excluir', style: 'destructive', onPress: () => excluir.mutate() },
+      ],
+    );
   }
 
   return (
@@ -114,6 +135,14 @@ export default function ConfiguracoesScreen() {
         </Card>
 
         <Button title="Sair da conta" variant="danger" onPress={handleLogout} />
+
+        <Card style={{ gap: 10 }}>
+          <Text style={{ color: colors.text, fontFamily: fonts.sansSemiBold, fontSize: 15 }}>Excluir conta</Text>
+          <Text style={{ color: colors.textMuted, fontFamily: fonts.sans, fontSize: 13 }}>
+            Apaga permanentemente sua conta e todos os dados: armas, documentos, munição, treinos e alertas. Não dá para desfazer.
+          </Text>
+          <Button title="Excluir minha conta" variant="danger" onPress={handleExcluirConta} loading={excluir.isPending} />
+        </Card>
       </View>
     </ScrollView>
   );

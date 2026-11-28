@@ -1,9 +1,13 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
-import { ScreenTitle, LoadingState } from '@/components/ui';
-import { StatTile, BarList } from '@/components/admin/Stats';
-import { getAdminStats } from '@/api/admin';
+import { useEffect, useState } from 'react';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { ScreenTitle, LoadingState, MonoLabel } from '@/components/ui';
+import { StatTile, BarList, WeeklyBars } from '@/components/admin/Stats';
+import { getAdminStats, getAdminUsuarios } from '@/api/admin';
+import { rotuloTipo } from '@/lib/format';
+import { colors, fonts } from '@/lib/theme';
+import type { TipoDocumento } from '@/api/types';
 
 const ROTULO_CATEGORIA: Record<string, string> = {
   ATIRADOR: 'Atirador',
@@ -12,42 +16,227 @@ const ROTULO_CATEGORIA: Record<string, string> = {
   NAO_INFORMADA: 'Não informada',
 };
 
+const ROTULO_PLATAFORMA: Record<string, string> = {
+  ios: 'iOS',
+  android: 'Android',
+  web: 'Web',
+  desconhecida: 'Sem acesso registrado',
+};
+
+function formatData(iso: string | null) {
+  if (!iso) return '—';
+  return new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit' });
+}
+
+function formatRelativo(iso: string | null) {
+  if (!iso) return 'nunca';
+  const dias = Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000);
+  if (dias <= 0) return 'hoje';
+  if (dias === 1) return 'ontem';
+  if (dias < 30) return `há ${dias} dias`;
+  return formatData(iso);
+}
+
+function Secao({ titulo, children }: { titulo: string; children: React.ReactNode }) {
+  return (
+    <section style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <MonoLabel>{titulo}</MonoLabel>
+      {children}
+    </section>
+  );
+}
+
+function TabelaUsuarios() {
+  const [busca, setBusca] = useState('');
+  const [buscaAplicada, setBuscaAplicada] = useState('');
+  const [pagina, setPagina] = useState(1);
+
+  useEffect(() => {
+    const t = setTimeout(() => {
+      setBuscaAplicada(busca);
+      setPagina(1);
+    }, 300);
+    return () => clearTimeout(t);
+  }, [busca]);
+
+  const usuarios = useQuery({
+    queryKey: ['admin-usuarios', buscaAplicada, pagina],
+    queryFn: () => getAdminUsuarios({ busca: buscaAplicada || undefined, pagina }),
+    placeholderData: keepPreviousData,
+  });
+
+  const d = usuarios.data;
+  const totalPaginas = d ? Math.max(1, Math.ceil(d.total / d.porPagina)) : 1;
+  const th: React.CSSProperties = { textAlign: 'left', padding: '10px 12px', fontFamily: fonts.mono, fontSize: 10.5, letterSpacing: '0.12em', textTransform: 'uppercase', color: colors.textMuted, fontWeight: 500, whiteSpace: 'nowrap' };
+  const td: React.CSSProperties = { padding: '10px 12px', fontSize: 13, color: colors.text, borderTop: `1px solid ${colors.divider}`, whiteSpace: 'nowrap' };
+  const tdNum: React.CSSProperties = { ...td, fontFamily: fonts.mono, textAlign: 'right' };
+
+  return (
+    <div style={{ backgroundColor: colors.surface, border: `1px solid ${colors.borderSoft}`, borderRadius: 14, padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+        <label htmlFor="busca-usuarios" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>
+          Buscar usuário
+        </label>
+        <input
+          id="busca-usuarios"
+          value={busca}
+          onChange={(e) => setBusca(e.target.value)}
+          placeholder="Buscar por nome, e-mail ou CR"
+          style={{ flex: '1 1 260px', backgroundColor: colors.surfaceRaised, border: `1px solid ${colors.border}`, borderRadius: 11, padding: '10px 12px', color: colors.text, fontSize: 13.5, outline: 'none' }}
+        />
+        <span style={{ fontFamily: fonts.mono, fontSize: 12, color: colors.textMuted }}>{d ? `${d.total} usuário(s)` : ''}</span>
+      </div>
+
+      <div style={{ overflowX: 'auto' }}>
+        <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+          <thead>
+            <tr>
+              <th style={th}>Nome</th>
+              <th style={th}>E-mail</th>
+              <th style={th}>Categoria</th>
+              <th style={th}>Cadastro</th>
+              <th style={th}>Último acesso</th>
+              <th style={th}>Plataforma</th>
+              <th style={{ ...th, textAlign: 'right' }}>Armas</th>
+              <th style={{ ...th, textAlign: 'right' }}>Docs</th>
+              <th style={{ ...th, textAlign: 'right' }}>Treinos</th>
+            </tr>
+          </thead>
+          <tbody>
+            {d?.itens.map((u) => (
+              <tr key={u.id}>
+                <td style={td}>
+                  {u.nome}
+                  {u.role === 'ADMIN' && <span style={{ marginLeft: 6, fontFamily: fonts.mono, fontSize: 10, color: colors.accentText }}>ADMIN</span>}
+                </td>
+                <td style={{ ...td, color: colors.textMuted }}>{u.email}</td>
+                <td style={td}>{ROTULO_CATEGORIA[u.categoriaCac ?? 'NAO_INFORMADA']}</td>
+                <td style={{ ...td, fontFamily: fonts.mono }}>{formatData(u.criadoEm)}</td>
+                <td style={td}>{formatRelativo(u.ultimoAcessoEm)}</td>
+                <td style={td}>{u.ultimaPlataforma ? ROTULO_PLATAFORMA[u.ultimaPlataforma] ?? u.ultimaPlataforma : '—'}</td>
+                <td style={tdNum}>{u.totalArmas}</td>
+                <td style={tdNum}>{u.totalDocumentos}</td>
+                <td style={tdNum}>{u.totalSessoes}</td>
+              </tr>
+            ))}
+            {d && d.itens.length === 0 && (
+              <tr>
+                <td style={{ ...td, color: colors.textMuted }} colSpan={9}>
+                  Nenhum usuário encontrado
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+
+      {totalPaginas > 1 && (
+        <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 10 }}>
+          <button type="button" disabled={pagina <= 1} onClick={() => setPagina((p) => p - 1)} style={botaoPagina(pagina <= 1)}>
+            Anterior
+          </button>
+          <span style={{ fontFamily: fonts.mono, fontSize: 12, color: colors.textMuted }}>
+            {pagina} / {totalPaginas}
+          </span>
+          <button type="button" disabled={pagina >= totalPaginas} onClick={() => setPagina((p) => p + 1)} style={botaoPagina(pagina >= totalPaginas)}>
+            Próxima
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function botaoPagina(desabilitado: boolean): React.CSSProperties {
+  return {
+    minHeight: 36,
+    padding: '0 14px',
+    borderRadius: 9,
+    border: `1px solid ${colors.border}`,
+    backgroundColor: colors.surfaceRaised,
+    color: desabilitado ? colors.textFaint : colors.text,
+    cursor: desabilitado ? 'default' : 'pointer',
+    fontSize: 13,
+  };
+}
+
 export default function AdminPage() {
-  const stats = useQuery({ queryKey: ['admin-stats'], queryFn: getAdminStats });
+  const stats = useQuery({ queryKey: ['admin-stats'], queryFn: getAdminStats, refetchInterval: 60_000 });
 
   if (stats.isLoading || !stats.data) {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-        <ScreenTitle>Admin</ScreenTitle>
+        <ScreenTitle>Painel admin</ScreenTitle>
         <LoadingState />
       </div>
     );
   }
 
   const d = stats.data;
+  const retencao = d.totalUsuarios > 0 ? Math.round((d.ativos30Dias / d.totalUsuarios) * 100) : 0;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-      <ScreenTitle>Admin</ScreenTitle>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 26 }}>
+      <ScreenTitle>Painel admin</ScreenTitle>
 
-      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-        <StatTile label="Usuários" value={d.totalUsuarios} />
-        <StatTile label="Novos (30 dias)" value={d.novosUsuarios30Dias} />
-        <StatTile label="Armas ativas" value={d.totalArmas} />
-        <StatTile label="Documentos" value={d.totalDocumentos} />
+      <Secao titulo="Usuários">
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          <StatTile label="Total" value={d.totalUsuarios} />
+          <StatTile label="Novos (30 dias)" value={d.novosUsuarios30Dias} />
+          <StatTile label="Ativos (7 dias)" value={d.ativos7Dias} />
+          <StatTile label="Ativos (30 dias)" value={`${d.ativos30Dias} · ${retencao}%`} />
+        </div>
+      </Secao>
+
+      <Secao titulo="Uso do app">
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          <StatTile label="Armas ativas" value={d.totalArmas} />
+          <StatTile label="Documentos" value={d.totalDocumentos} />
+          <StatTile label="Treinos (30 dias)" value={d.sessoes30Dias} />
+          <StatTile label="Munição usada (30 dias)" value={d.municaoUsada30Dias.toLocaleString('pt-BR')} />
+        </div>
+      </Secao>
+
+      <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>
+        <WeeklyBars title="Cadastros por semana" unidade="cadastros" serie={d.cadastrosPorSemana} />
+        <WeeklyBars title="Treinos registrados por semana" unidade="treinos" serie={d.sessoesPorSemana} />
       </div>
 
-      <BarList
-        title="Modelos mais comuns"
-        items={d.armasPorModelo.map((item) => ({ label: `${item.marca} ${item.modelo}`, value: item.total }))}
-      />
+      <Secao titulo="Documentos dos usuários">
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          <StatTile label="Vencidos" value={d.documentosVencidos} />
+          <StatTile label="Vencem em 30 dias" value={d.documentosVencendo30Dias} />
+          <StatTile label="Treinos (total)" value={d.totalSessoesTreino} />
+        </div>
+      </Secao>
 
-      <BarList title="Calibres mais comuns" items={d.armasPorCalibre.map((item) => ({ label: item.calibre, value: item.total }))} />
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 14 }}>
+        <BarList
+          title="Plataforma (último acesso)"
+          items={d.usuariosPorPlataforma.map((item) => ({ label: ROTULO_PLATAFORMA[item.plataforma] ?? item.plataforma, value: item.total }))}
+        />
+        <BarList
+          title="Usuários por categoria"
+          items={d.usuariosPorCategoria.map((item) => ({ label: ROTULO_CATEGORIA[item.categoria] ?? item.categoria, value: item.total }))}
+        />
+        <BarList
+          title="Documentos por tipo"
+          items={d.documentosPorTipo.map((item) => ({ label: rotuloTipo[item.tipo as TipoDocumento] ?? item.tipo, value: item.total }))}
+        />
+        <BarList
+          title="Modelos mais comuns"
+          items={d.armasPorModelo.map((item) => ({ label: `${item.marca} ${item.modelo}`, value: item.total }))}
+        />
+        <BarList title="Calibres mais comuns" items={d.armasPorCalibre.map((item) => ({ label: item.calibre, value: item.total }))} />
+      </div>
 
-      <BarList
-        title="Usuários por categoria"
-        items={d.usuariosPorCategoria.map((item) => ({ label: ROTULO_CATEGORIA[item.categoria] ?? item.categoria, value: item.total }))}
-      />
+      <Secao titulo="Usuários cadastrados">
+        <TabelaUsuarios />
+      </Secao>
+
+      <span style={{ fontFamily: fonts.mono, fontSize: 11, color: colors.textMuted }}>
+        Atualizado às {new Date(d.geradoEm).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} · recarrega a cada minuto. &quot;Ativo&quot; conta a partir desta versão (último acesso ainda não era registrado antes).
+      </span>
     </div>
   );
 }

@@ -44,7 +44,7 @@ export function AppShell({ children }: PropsWithChildren) {
         }}
       >
         <Link href="/app" style={{ fontSize: 17, fontWeight: 600, color: colors.text, padding: '0 8px' }}>
-          CAC App
+          Arsenal Ativo
         </Link>
 
         <nav style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>

@@ -19,7 +19,7 @@ proxy reverso pros dois.
 
 ## Domínios
 
-- Prod: `arsenal.cartaocolaborativa.com.br`
+- Prod: `arsenalativo.com.br` + `www.arsenalativo.com.br` (o antigo `arsenal.cartaocolaborativa.com.br` segue no mesmo server block)
 - Staging: `dev.arsenal.cartaocolaborativa.com.br`
 
 Aponte os dois (registro A/AAAA) pro IP da VPS antes de rodar o `certbot`.
@@ -87,7 +87,8 @@ Aponte os dois (registro A/AAAA) pro IP da VPS antes de rodar o `certbot`.
    sudo ln -s /etc/nginx/sites-available/arsenal-cac-prod /etc/nginx/sites-enabled/
    sudo ln -s /etc/nginx/sites-available/arsenal-cac-staging /etc/nginx/sites-enabled/
    sudo nginx -t && sudo systemctl reload nginx
-   sudo certbot --nginx -d arsenal.cartaocolaborativa.com.br -d dev.arsenal.cartaocolaborativa.com.br
+   sudo certbot --nginx -d arsenalativo.com.br -d www.arsenalativo.com.br
+   sudo certbot --nginx -d dev.arsenal.cartaocolaborativa.com.br
    ```
 
 6. Primeiro deploy: dê push na `main` (prod) ou coloque a label `staging`

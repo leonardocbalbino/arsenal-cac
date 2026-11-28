@@ -17,7 +17,9 @@ concurrency:
 
 env:
   REMOTE_BASE: /var/www/projetos/repo/arsenal-cac/prod
-  NEXT_PUBLIC_API_URL: http://169.58.37.26:3100/api
+  # Relativo: o nginx faz proxy de /api no mesmo domínio do site, então funciona
+  # em arsenalativo.com.br (HTTP ou HTTPS) sem rebuild ao trocar domínio/certificado.
+  NEXT_PUBLIC_API_URL: /api
 
 jobs:
   build-and-deploy:

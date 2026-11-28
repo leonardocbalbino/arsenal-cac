@@ -1,32 +1,36 @@
 {
   "expo": {
-    "name": "CAC App",
-    "slug": "cac-app",
+    "name": "Arsenal Ativo",
+    "slug": "arsenal-ativo",
     "version": "1.0.0",
-    "scheme": "cacapp",
+    "scheme": "arsenalativo",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.cacapp.mobile",
+      "bundleIdentifier": "br.com.arsenalativo.app",
       "infoPlist": {
-        "NSFaceIDUsageDescription": "Usamos autenticação biométrica para proteger seus dados de arsenal e documentos."
+        "NSFaceIDUsageDescription": "Usamos autenticação biométrica para proteger seus dados de arsenal e documentos.",
+        "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
-      "package": "com.cacapp.mobile",
+      "package": "br.com.arsenalativo.app",
       "adaptiveIcon": {
-        "backgroundColor": "#0F172A",
+        "backgroundColor": "#0D0F0E",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
       "permissions": [
-        "USE_BIOMETRIC",
-        "USE_FINGERPRINT"
+        "android.permission.USE_BIOMETRIC",
+        "android.permission.USE_FINGERPRINT",
+        "android.permission.USE_BIOMETRIC",
+        "android.permission.USE_FINGERPRINT",
+        "android.permission.RECORD_AUDIO"
       ]
     },
     "web": {
@@ -38,8 +42,8 @@
       [
         "expo-notifications",
         {
-          "icon": "./assets/icon.png",
-          "color": "#0F172A"
+          "icon": "./assets/notification-icon.png",
+          "color": "#4E9C82"
         }
       ],
       [
@@ -56,6 +60,18 @@
       ],
       "expo-font",
       "@react-native-community/datetimepicker"
-    ]
+    ],
+    "owner": "leonardocbalbino",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0D0F0E"
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "603fd7b8-9b60-4575-a671-17a268f2f045"
+      }
+    }
   }
 }

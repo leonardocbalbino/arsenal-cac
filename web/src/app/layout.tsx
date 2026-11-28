@@ -18,7 +18,7 @@ const ibmPlexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'CAC App — gestão de acervo para CAC',
+  title: 'Arsenal Ativo — gestão de acervo para CAC',
   description: 'Nunca mais perca um prazo. Prove habitualidade e apresente carteiras em segundos numa fiscalização.',
 };
 

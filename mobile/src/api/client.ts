@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { Platform } from 'react-native';
 import { useAuthStore } from '@/store/authStore';
 
 // Ajuste EXPO_PUBLIC_API_URL no .env: use 10.0.2.2 no emulador Android,
@@ -14,6 +15,8 @@ apiClient.interceptors.request.use((config) => {
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
+  // usado pelo painel admin pra métrica de plataforma (ios/android/web)
+  config.headers['X-Client-Platform'] = Platform.OS;
   return config;
 });
 

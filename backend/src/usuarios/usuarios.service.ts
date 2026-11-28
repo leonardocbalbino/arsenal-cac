@@ -70,4 +70,8 @@ export class UsuariosService {
       documentosProximosVencimento,
     };
   }
+
+  async excluirConta(usuarioId: string) {
+    await this.prisma.usuario.delete({ where: { id: usuarioId } });
+  }
 }

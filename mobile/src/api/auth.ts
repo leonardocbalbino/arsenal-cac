@@ -34,6 +34,10 @@ export async function updatePerfil(input: Partial<Usuario>) {
   return data;
 }
 
+export async function excluirConta() {
+  await apiClient.delete('/perfil');
+}
+
 export async function getDashboard() {
   const { data } = await apiClient.get<Dashboard>('/perfil/dashboard');
   return data;

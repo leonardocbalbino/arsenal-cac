@@ -15,7 +15,7 @@ export function LockGate({ children }: PropsWithChildren) {
     setTentando(true);
     try {
       const resultado = await LocalAuthentication.authenticateAsync({
-        promptMessage: 'Desbloqueie o CAC App',
+        promptMessage: 'Desbloqueie o Arsenal Ativo',
         cancelLabel: 'Cancelar',
       });
       if (resultado.success) {
@@ -49,7 +49,7 @@ export function LockGate({ children }: PropsWithChildren) {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>CAC App bloqueado</Text>
+      <Text style={styles.title}>Arsenal Ativo bloqueado</Text>
       <Text style={styles.subtitle}>Use biometria para acessar seus dados</Text>
       <Button title={tentando ? 'Autenticando...' : 'Desbloquear'} onPress={autenticar} loading={tentando} />
     </View>

@@ -51,6 +51,8 @@ model Usuario {
   fotoUrl      String?
   role         Role     @default(USER)
   metaHabitualidade Int?
+  ultimoAcessoEm    DateTime?
+  ultimaPlataforma  String?
   criadoEm     DateTime @default(now())
   atualizadoEm DateTime @updatedAt
 

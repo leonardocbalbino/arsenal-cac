@@ -12,6 +12,8 @@ apiClient.interceptors.request.use((config) => {
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
+  // usado pelo painel admin pra métrica de plataforma (ios/android/web)
+  config.headers['X-Client-Platform'] = 'web';
   return config;
 });
 

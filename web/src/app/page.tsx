@@ -33,7 +33,7 @@ export default function LandingPage() {
           justifyContent: 'space-between',
         }}
       >
-        <span style={{ fontSize: 17, fontWeight: 600, color: colors.text }}>CAC App</span>
+        <span style={{ fontSize: 17, fontWeight: 600, color: colors.text }}>Arsenal Ativo</span>
         <nav style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
           <Link href="/login" style={{ fontSize: 14, color: colors.textMuted }}>
             Entrar
@@ -96,7 +96,7 @@ export default function LandingPage() {
       </section>
 
       <footer style={{ borderTop: `1px solid ${colors.borderSoft}`, padding: '24px', textAlign: 'center' }}>
-        <span style={{ fontSize: 12.5, color: colors.textFaint }}>CAC App · gestão de acervo para colecionadores, atiradores e caçadores</span>
+        <span style={{ fontSize: 12.5, color: colors.textFaint }}>Arsenal Ativo · gestão de acervo para colecionadores, atiradores e caçadores</span>
       </footer>
     </div>
   );
