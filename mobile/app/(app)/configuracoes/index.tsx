@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Alert, ScrollView, Switch, Text, View } from 'react-native';
+import { Alert, Linking, ScrollView, Switch, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import * as LocalAuthentication from 'expo-local-authentication';
@@ -132,6 +132,12 @@ export default function ConfiguracoesScreen() {
         <Card style={{ gap: 10 }}>
           <Text style={{ color: colors.text, fontFamily: fonts.sansSemiBold, fontSize: 15 }}>Exportações</Text>
           <Button title="Baixar dossiê completo (PDF)" variant="secondary" onPress={() => baixarDossie()} />
+        </Card>
+
+        <Card style={{ gap: 10 }}>
+          <Text style={{ color: colors.text, fontFamily: fonts.sansSemiBold, fontSize: 15 }}>Ajuda</Text>
+          <Button title="Suporte" variant="secondary" onPress={() => Linking.openURL('https://arsenalativo.com.br/suporte')} />
+          <Button title="Política de Privacidade" variant="secondary" onPress={() => Linking.openURL('https://arsenalativo.com.br/privacidade')} />
         </Card>
 
         <Button title="Sair da conta" variant="danger" onPress={handleLogout} />

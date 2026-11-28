@@ -97,6 +97,14 @@ export default function LandingPage() {
 
       <footer style={{ borderTop: `1px solid ${colors.borderSoft}`, padding: '24px', textAlign: 'center' }}>
         <span style={{ fontSize: 12.5, color: colors.textFaint }}>Arsenal Ativo · gestão de acervo para colecionadores, atiradores e caçadores</span>
+        <nav style={{ display: 'flex', justifyContent: 'center', gap: 18, marginTop: 10 }}>
+          <Link href="/suporte" style={{ fontSize: 12.5, color: colors.textMuted }}>
+            Suporte
+          </Link>
+          <Link href="/privacidade" style={{ fontSize: 12.5, color: colors.textMuted }}>
+            Política de Privacidade
+          </Link>
+        </nav>
       </footer>
     </div>
   );
