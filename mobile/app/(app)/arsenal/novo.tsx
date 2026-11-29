@@ -72,7 +72,7 @@ export default function NovaArmaScreen() {
 
   return (
     <ScrollView style={{ backgroundColor: colors.bg }}>
-      <View style={{ gap: 18, paddingHorizontal: 20, paddingTop: 64, paddingBottom: 30 }}>
+      <View style={{ gap: 18, paddingHorizontal: 20, paddingTop: 76, paddingBottom: 30 }}>
         <BackLink label="Arsenal" onPress={() => router.back()} />
         <Text style={{ fontSize: 26, fontFamily: fonts.sansSemiBold, color: colors.text, letterSpacing: ls(26, -0.025) }}>Nova arma</Text>
 

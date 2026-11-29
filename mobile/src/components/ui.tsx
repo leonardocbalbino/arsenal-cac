@@ -434,9 +434,8 @@ const styles = StyleSheet.create({
     borderRadius: radius.featureCard,
     borderWidth: 1,
     borderColor: colors.border,
-    padding: 18,
-    paddingBottom: 16,
-    gap: 14,
+    padding: 20,
+    gap: 16,
   },
 
   stripedPlaceholder: {

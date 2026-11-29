@@ -5,7 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { criarSessaoTreino } from '@/api/sessoesTreino';
 import { listarArmas } from '@/api/armas';
-import { listarClubes } from '@/api/clubes';
+import { listarFiliacoes } from '@/api/clubes';
 import { colors, fonts, ls } from '@/constants/theme';
 import { dateParaIso, formatDataBr, isoParaDateLocal } from '@/lib/format';
 import { useToastStore, useTrainingSheetStore } from '@/store/uiStore';
@@ -17,7 +17,9 @@ export function TrainingSessionSheet() {
   const showToast = useToastStore((state) => state.showToast);
 
   const armas = useQuery({ queryKey: ['armas'], queryFn: listarArmas, enabled: open });
-  const clubes = useQuery({ queryKey: ['clubes'], queryFn: listarClubes, enabled: open });
+  // Só os clubes em que o usuário é filiado — a lista global de clubes é compartilhada entre usuários.
+  const filiacoes = useQuery({ queryKey: ['filiacoes'], queryFn: listarFiliacoes, enabled: open });
+  const clubes = { data: filiacoes.data?.map((f) => f.clube) };
 
   const [clubeId, setClubeId] = useState<string | undefined>();
   const [clubeAberto, setClubeAberto] = useState(false);
@@ -106,6 +108,17 @@ export function TrainingSessionSheet() {
                       <Text style={styles.selectText}>{clube.nome}</Text>
                     </Pressable>
                   ))}
+                  <Pressable
+                    style={styles.dropdownItem}
+                    onPress={() => {
+                      closeSheet();
+                      router.push('/(app)/clubes');
+                    }}
+                  >
+                    <Text style={[styles.selectText, { color: colors.accentText }]}>
+                      {clubes.data?.length ? '+ Gerenciar meus clubes' : '+ Cadastrar meu clube'}
+                    </Text>
+                  </Pressable>
                 </View>
               )}
             </View>

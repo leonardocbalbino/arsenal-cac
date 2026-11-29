@@ -58,7 +58,7 @@ export default function VencimentosScreen() {
       style={{ backgroundColor: colors.bg }}
       refreshControl={<RefreshControl refreshing={isRefetching || isLoading} onRefresh={refetch} tintColor={colors.accentText} />}
     >
-      <View style={{ gap: 18, paddingHorizontal: 20, paddingTop: 64, paddingBottom: 24 }}>
+      <View style={{ gap: 18, paddingHorizontal: 20, paddingTop: 76, paddingBottom: 24 }}>
         <View style={{ gap: 5 }}>
           <BackLink label="Início" onPress={() => router.back()} />
           <ScreenTitle>Vencimentos</ScreenTitle>

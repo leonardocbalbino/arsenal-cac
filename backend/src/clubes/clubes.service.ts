@@ -17,7 +17,7 @@ export class ClubesService {
 
   async filiacoesDoUsuario(usuarioId: string) {
     return this.prisma.filiacao.findMany({
-      where: { usuarioId },
+      where: { usuarioId, ativa: true },
       include: { clube: true },
       orderBy: { dataValidade: 'asc' },
     });

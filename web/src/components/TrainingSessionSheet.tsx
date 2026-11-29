@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { criarSessaoTreino } from '@/api/sessoesTreino';
 import { listarArmas } from '@/api/armas';
-import { listarClubes } from '@/api/clubes';
+import { listarFiliacoes } from '@/api/clubes';
 import { colors, fonts } from '@/lib/theme';
 import { dateParaIso } from '@/lib/format';
 import { useToastStore, useTrainingSheetStore } from '@/store/uiStore';
@@ -18,7 +18,9 @@ export function TrainingSessionSheet() {
   const showToast = useToastStore((s) => s.showToast);
 
   const armas = useQuery({ queryKey: ['armas'], queryFn: listarArmas, enabled: open });
-  const clubes = useQuery({ queryKey: ['clubes'], queryFn: listarClubes, enabled: open });
+  // Só os clubes em que o usuário é filiado — a lista global de clubes é compartilhada entre usuários.
+  const filiacoes = useQuery({ queryKey: ['filiacoes'], queryFn: listarFiliacoes, enabled: open });
+  const clubes = { data: filiacoes.data?.map((f) => f.clube) };
 
   const [clubeId, setClubeId] = useState<string | undefined>();
   const [clubeAberto, setClubeAberto] = useState(false);
@@ -126,6 +128,15 @@ export function TrainingSessionSheet() {
                     {clube.nome}
                   </button>
                 ))}
+                <button
+                  onClick={() => {
+                    closeSheet();
+                    router.push('/app/clubes');
+                  }}
+                  style={{ display: 'block', width: '100%', textAlign: 'left', padding: '11px 13px', border: 'none', borderTop: '1px solid rgba(255,255,255,.06)', backgroundColor: 'transparent', color: colors.accentText, fontSize: 13.5 }}
+                >
+                  {clubes.data?.length ? '+ Gerenciar meus clubes' : '+ Cadastrar meu clube'}
+                </button>
               </div>
             )}
           </div>

@@ -61,7 +61,7 @@ export default function HabitualidadeScreen() {
 
   return (
     <ScrollView style={{ backgroundColor: colors.bg }}>
-      <View style={{ gap: 18, paddingHorizontal: 20, paddingTop: 64, paddingBottom: 24 }}>
+      <View style={{ gap: 18, paddingHorizontal: 20, paddingTop: 76, paddingBottom: 24 }}>
         <ScreenTitle action={<FAB onPress={() => openSheet()} />}>Habitualidade</ScreenTitle>
 
         <SegmentedControl

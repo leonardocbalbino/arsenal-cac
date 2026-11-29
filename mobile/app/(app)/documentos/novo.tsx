@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import * as DocumentPicker from 'expo-document-picker';
 import { BackLink, Button, DateField, Field, Label, ls } from '@/components/ui';
@@ -61,7 +61,9 @@ export default function NovoDocumentoScreen() {
   const showToast = useToastStore((s) => s.showToast);
   const armas = useQuery({ queryKey: ['armas'], queryFn: listarArmas });
 
-  const [tipo, setTipo] = useState<TipoDocumento>('CR');
+  const params = useLocalSearchParams<{ tipo?: string }>();
+  const tipoInicial = TIPOS.find((t) => t.valor === params.tipo)?.valor ?? 'CR';
+  const [tipo, setTipo] = useState<TipoDocumento>(tipoInicial);
   const [entidadeAlvo, setEntidadeAlvo] = useState<EntidadeAlvo>('PERFIL');
   const [armaId, setArmaId] = useState<string | undefined>();
   const [numero, setNumero] = useState('');
@@ -111,7 +113,7 @@ export default function NovoDocumentoScreen() {
 
   return (
     <ScrollView style={{ backgroundColor: colors.bg }}>
-      <View style={{ gap: 18, paddingHorizontal: 20, paddingTop: 64, paddingBottom: 30 }}>
+      <View style={{ gap: 18, paddingHorizontal: 20, paddingTop: 76, paddingBottom: 30 }}>
         <BackLink label="Documentos" onPress={() => router.back()} />
         <Text style={{ fontSize: 26, fontFamily: fonts.sansSemiBold, color: colors.text, letterSpacing: ls(26, -0.025) }}>Novo documento</Text>
 

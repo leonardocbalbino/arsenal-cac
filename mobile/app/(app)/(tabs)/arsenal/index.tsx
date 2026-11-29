@@ -78,7 +78,7 @@ export default function ArsenalListScreen() {
         keyExtractor={(item) => item.id}
         refreshing={isRefetching || isLoading}
         onRefresh={refetch}
-        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 64, paddingBottom: 24, gap: 16 }}
+        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 76, paddingBottom: 24, gap: 16 }}
         ListHeaderComponent={
           <View style={{ gap: 16 }}>
             <ScreenTitle

@@ -123,6 +123,7 @@ export interface Dashboard {
   totalArmas: number;
   totalDocumentos: number;
   documentosProximosVencimento: Documento[];
+  primeirosPassos?: PrimeirosPassos;
 }
 
 export interface SerieSemanal {
@@ -171,4 +172,12 @@ export interface AdminUsuariosPage {
   pagina: number;
   porPagina: number;
   itens: AdminUsuario[];
+}
+
+export interface PrimeirosPassos {
+  clube: boolean;
+  cr: boolean;
+  arma: boolean;
+  guia: boolean;
+  treino: boolean;
 }

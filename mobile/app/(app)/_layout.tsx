@@ -11,6 +11,7 @@ export default function AppLayout() {
       <Stack.Screen name="documentos/novo" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="carteiras/index" options={{ animation: 'slide_from_right' }} />
       <Stack.Screen name="configuracoes/index" options={{ animation: 'slide_from_right' }} />
+      <Stack.Screen name="clubes/index" options={{ animation: 'slide_from_right' }} />
     </Stack>
   );
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button, DateField, Field, Label } from '@/components/ui';
@@ -65,6 +65,13 @@ export default function NovoDocumentoPage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [tipo, setTipo] = useState<TipoDocumento>('CR');
+
+  // /app/documentos/novo?tipo=GUIA_TRAFEGO pré-seleciona o tipo (usado pelos Primeiros passos).
+  useEffect(() => {
+    const t = new URLSearchParams(window.location.search).get('tipo');
+    const valido = TIPOS.find((o) => o.valor === t);
+    if (valido) setTipo(valido.valor);
+  }, []);
   const [entidadeAlvo, setEntidadeAlvo] = useState<EntidadeAlvo>('PERFIL');
   const [armaId, setArmaId] = useState<string | undefined>();
   const [numero, setNumero] = useState('');

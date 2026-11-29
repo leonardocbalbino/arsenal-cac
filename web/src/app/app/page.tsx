@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { BarRow, Card, EmDiaPill, GradientCard, MonoLabel, VencimentoRow, toneOf } from '@/components/ui';
+import { PrimeirosPassos } from '@/components/PrimeirosPassos';
 import { getDashboard, getPerfil } from '@/api/auth';
 import { obterStatusHabitualidade } from '@/api/sessoesTreino';
 import { listarVencimentos } from '@/api/documentos';
@@ -23,7 +24,7 @@ export default function DashboardPage() {
   const openSheet = useTrainingSheetStore((s) => s.openSheet);
 
   const perfil = useQuery({ queryKey: ['perfil'], queryFn: getPerfil });
-  useQuery({ queryKey: ['dashboard'], queryFn: getDashboard });
+  const dashboard = useQuery({ queryKey: ['dashboard'], queryFn: getDashboard });
   const habitualidade = useQuery({ queryKey: ['habitualidade'], queryFn: obterStatusHabitualidade });
   const vencimentos = useQuery({ queryKey: ['vencimentos', 90], queryFn: () => listarVencimentos(90) });
   const municao = useQuery({ queryKey: ['municao-saldo'], queryFn: saldoPorCalibre });
@@ -61,16 +62,18 @@ export default function DashboardPage() {
         </button>
       </div>
 
+      <PrimeirosPassos passos={dashboard.data?.primeirosPassos} />
+
       <GradientCard>
         <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
           <MonoLabel style={{ fontSize: 10.5, letterSpacing: '0.16em', textTransform: 'uppercase' }}>Habitualidade</MonoLabel>
           <EmDiaPill emDia={hab?.emDia ?? true} faltam={hab?.faltam} />
         </div>
         <div style={{ display: 'flex', alignItems: 'flex-end', gap: 8 }}>
-          <span style={{ fontSize: 44, fontWeight: 600, color: colors.text, lineHeight: '40px', letterSpacing: '-0.03em' }}>
+          <span style={{ fontSize: 44, fontWeight: 600, color: colors.text, lineHeight: '52px', letterSpacing: '-0.03em' }}>
             {hab?.sessoesNoPeriodo ?? '-'}
           </span>
-          <span style={{ fontSize: 14, color: colors.textMuted, paddingBottom: 4 }}>/ {hab?.minimoSessoesExigido ?? '-'} sessões no ano</span>
+          <span style={{ fontSize: 14, color: colors.textMuted, paddingBottom: 9 }}>/ {hab?.minimoSessoesExigido ?? '-'} sessões no ano</span>
         </div>
         <BarRow segments={barras} />
         <span style={{ fontSize: 12, color: colors.textMuted }}>
@@ -98,11 +101,13 @@ export default function DashboardPage() {
           <span style={{ fontSize: 12.5, fontWeight: 500, color: 'rgba(236,239,236,.85)', lineHeight: '16px' }}>Carteiras</span>
         </Link>
         <Link
-          href="/app/documentos"
+          href="/app/clubes"
           style={{ flex: 1, borderRadius: 14, padding: '14px 12px 12px', minHeight: 88, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 8, backgroundColor: colors.surfaceRaised, border: `1px solid ${colors.border}` }}
         >
-          <div style={{ width: 12, height: 15, border: '1.5px solid rgba(236,239,236,.7)', borderRadius: 2 }} />
-          <span style={{ fontSize: 12.5, fontWeight: 500, color: 'rgba(236,239,236,.85)', lineHeight: '16px' }}>Documentos</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgba(236,239,236,.7)" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <path d="M5 20.5V4M5 4.5h12.5l-2.2 3.7 2.2 3.8H5" />
+          </svg>
+          <span style={{ fontSize: 12.5, fontWeight: 500, color: 'rgba(236,239,236,.85)', lineHeight: '16px' }}>Clubes</span>
         </Link>
       </div>
 

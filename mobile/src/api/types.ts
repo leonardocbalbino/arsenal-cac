@@ -121,4 +121,13 @@ export interface Dashboard {
   totalArmas: number;
   totalDocumentos: number;
   documentosProximosVencimento: Documento[];
+  primeirosPassos?: PrimeirosPassos;
+}
+
+export interface PrimeirosPassos {
+  clube: boolean;
+  cr: boolean;
+  arma: boolean;
+  guia: boolean;
+  treino: boolean;
 }

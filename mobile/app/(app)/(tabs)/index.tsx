@@ -13,6 +13,8 @@ import {
   ls,
   toneOf,
 } from '@/components/ui';
+import { Icon } from '@/components/icons';
+import { PrimeirosPassos } from '@/components/PrimeirosPassos';
 import { getDashboard, getPerfil } from '@/api/auth';
 import { obterStatusHabitualidade } from '@/api/sessoesTreino';
 import { listarVencimentos } from '@/api/documentos';
@@ -71,7 +73,7 @@ export default function DashboardScreen() {
       style={{ backgroundColor: colors.bg }}
       refreshControl={<RefreshControl refreshing={refrescando} onRefresh={refrescar} tintColor={colors.accentText} />}
     >
-      <View style={{ gap: 18, paddingHorizontal: 20, paddingTop: 64, paddingBottom: 24 }}>
+      <View style={{ gap: 18, paddingHorizontal: 20, paddingTop: 76, paddingBottom: 24 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
           <View style={{ gap: 3 }}>
             <Text style={{ fontSize: 22, fontFamily: fonts.sansSemiBold, color: colors.text, letterSpacing: ls(22, -0.02) }}>
@@ -86,16 +88,18 @@ export default function DashboardScreen() {
           </Pressable>
         </View>
 
+        <PrimeirosPassos passos={dashboard.data?.primeirosPassos} />
+
         <GradientCard>
           <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
             <MonoLabel style={{ fontSize: 10.5, letterSpacing: ls(10.5, 0.16), textTransform: 'uppercase' }}>Habitualidade</MonoLabel>
             <EmDiaPill emDia={hab?.emDia ?? true} faltam={hab?.faltam} />
           </View>
-          <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8 }}>
-            <Text style={{ fontSize: 44, fontFamily: fonts.sansSemiBold, color: colors.text, lineHeight: 40, letterSpacing: ls(44, -0.03) }}>
+          <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8, paddingTop: 4 }}>
+            <Text style={{ fontSize: 44, fontFamily: fonts.sansSemiBold, color: colors.text, lineHeight: 52, letterSpacing: ls(44, -0.03) }}>
               {hab?.sessoesNoPeriodo ?? '-'}
             </Text>
-            <Text style={{ fontSize: 14, color: colors.textMuted, fontFamily: fonts.sans, paddingBottom: 4 }}>
+            <Text style={{ fontSize: 14, color: colors.textMuted, fontFamily: fonts.sans, paddingBottom: 9 }}>
               / {hab?.minimoSessoesExigido ?? '-'} sessões no ano
             </Text>
           </View>
@@ -114,9 +118,9 @@ export default function DashboardScreen() {
             <View style={{ width: 16, height: 11, borderWidth: 1.5, borderColor: 'rgba(236,239,236,.7)', borderRadius: 2 }} />
             <Text style={styles.quickActionGhostText}>Carteiras</Text>
           </Pressable>
-          <Pressable onPress={() => router.push('/(app)/documentos')} style={styles.quickActionGhost}>
-            <View style={{ width: 12, height: 15, borderWidth: 1.5, borderColor: 'rgba(236,239,236,.7)', borderRadius: 2 }} />
-            <Text style={styles.quickActionGhostText}>Documentos</Text>
+          <Pressable onPress={() => router.push('/(app)/clubes')} style={styles.quickActionGhost}>
+            <Icon name="clube" size={18} color="rgba(236,239,236,.7)" />
+            <Text style={styles.quickActionGhostText}>Clubes</Text>
           </Pressable>
         </View>
 

@@ -49,7 +49,7 @@ export default function MunicaoScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <ScrollView>
-        <View style={{ gap: 17, paddingHorizontal: 20, paddingTop: 64, paddingBottom: 100 }}>
+        <View style={{ gap: 17, paddingHorizontal: 20, paddingTop: 76, paddingBottom: 100 }}>
           <ScreenTitle action={<FAB onPress={() => setNovoAberto(true)} />}>Munição</ScreenTitle>
 
           <View style={{ gap: 10 }}>

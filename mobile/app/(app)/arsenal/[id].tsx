@@ -71,7 +71,7 @@ export default function ArmaDetalheScreen() {
 
   if (!arma.data) {
     return (
-      <View style={{ flex: 1, backgroundColor: colors.bg, paddingTop: 64 }}>
+      <View style={{ flex: 1, backgroundColor: colors.bg, paddingTop: 76 }}>
         <LoadingState />
       </View>
     );
@@ -81,7 +81,7 @@ export default function ArmaDetalheScreen() {
 
   return (
     <ScrollView style={{ backgroundColor: colors.bg }}>
-      <View style={{ gap: 18, paddingHorizontal: 20, paddingTop: 64, paddingBottom: 30 }}>
+      <View style={{ gap: 18, paddingHorizontal: 20, paddingTop: 76, paddingBottom: 30 }}>
         <BackLink label="Arsenal" onPress={() => router.back()} />
 
         <View style={{ gap: 5 }}>

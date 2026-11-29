@@ -1,29 +1,25 @@
 import { Tabs } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Icon, IconName } from '@/components/icons';
 import { colors, fonts } from '@/constants/theme';
 
-type Shape = 'square' | 'circle' | 'bar' | 'capsule' | 'rect';
-
-function TabIcon({ shape, focused }: { shape: Shape; focused: boolean }) {
-  const color = focused ? colors.text : colors.tabInactive;
-  const stroke = { borderColor: color, borderWidth: 1.6 };
-  if (shape === 'square') return <View style={[styles.icon17, stroke, { borderRadius: 4 }]} />;
-  if (shape === 'circle') return <View style={[styles.icon17, stroke, { borderRadius: 99 }]} />;
-  if (shape === 'bar') return <View style={[stroke, { width: 17, height: 6, borderRadius: 2, marginVertical: 5.5 }]} />;
-  if (shape === 'capsule') return <View style={[stroke, { width: 9, height: 17, borderRadius: 5 }]} />;
-  return <View style={[stroke, { width: 13, height: 17, borderRadius: 2 }]} />;
+function TabIcon({ name, focused }: { name: IconName; focused: boolean }) {
+  return <Icon name={name} size={23} color={focused ? colors.accentText : colors.tabInactive} strokeWidth={focused ? 1.9 : 1.6} />;
 }
 
 function TabLabel({ label, focused }: { label: string; focused: boolean }) {
-  return <Text style={[styles.label, { color: focused ? colors.text : colors.tabInactive }]}>{label}</Text>;
+  return <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85} style={[styles.label, { color: focused ? colors.text : colors.tabInactive }]}>{label}</Text>;
 }
 
 export default function AppTabsLayout() {
+  const insets = useSafeAreaInsets();
+  const bottom = Math.max(insets.bottom, 10);
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarStyle: styles.tabBar,
+        tabBarStyle: [styles.tabBar, { height: 62 + bottom, paddingBottom: bottom }],
         tabBarItemStyle: { paddingTop: 0 },
       }}
     >
@@ -31,7 +27,7 @@ export default function AppTabsLayout() {
         name="index"
         options={{
           title: 'Início',
-          tabBarIcon: ({ focused }) => <TabIcon shape="square" focused={focused} />,
+          tabBarIcon: ({ focused }) => <TabIcon name="inicio" focused={focused} />,
           tabBarLabel: ({ focused }) => <TabLabel label="Início" focused={focused} />,
         }}
       />
@@ -39,7 +35,7 @@ export default function AppTabsLayout() {
         name="habitualidade/index"
         options={{
           title: 'Habitualidade',
-          tabBarIcon: ({ focused }) => <TabIcon shape="circle" focused={focused} />,
+          tabBarIcon: ({ focused }) => <TabIcon name="habitualidade" focused={focused} />,
           tabBarLabel: ({ focused }) => <TabLabel label="Habitualidade" focused={focused} />,
         }}
       />
@@ -47,7 +43,7 @@ export default function AppTabsLayout() {
         name="arsenal/index"
         options={{
           title: 'Arsenal',
-          tabBarIcon: ({ focused }) => <TabIcon shape="bar" focused={focused} />,
+          tabBarIcon: ({ focused }) => <TabIcon name="arsenal" focused={focused} />,
           tabBarLabel: ({ focused }) => <TabLabel label="Arsenal" focused={focused} />,
         }}
       />
@@ -55,7 +51,7 @@ export default function AppTabsLayout() {
         name="municao/index"
         options={{
           title: 'Munição',
-          tabBarIcon: ({ focused }) => <TabIcon shape="capsule" focused={focused} />,
+          tabBarIcon: ({ focused }) => <TabIcon name="municao" focused={focused} />,
           tabBarLabel: ({ focused }) => <TabLabel label="Munição" focused={focused} />,
         }}
       />
@@ -63,7 +59,7 @@ export default function AppTabsLayout() {
         name="documentos/index"
         options={{
           title: 'Docs',
-          tabBarIcon: ({ focused }) => <TabIcon shape="rect" focused={focused} />,
+          tabBarIcon: ({ focused }) => <TabIcon name="documentos" focused={focused} />,
           tabBarLabel: ({ focused }) => <TabLabel label="Docs" focused={focused} />,
         }}
       />
@@ -79,11 +75,8 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(13,15,14,0.94)',
     borderTopColor: colors.borderSoft,
     borderTopWidth: 1,
-    height: 78,
-    paddingTop: 9,
-    paddingBottom: 26,
-    paddingHorizontal: 8,
+    paddingTop: 8,
+    paddingHorizontal: 6,
   },
-  icon17: { width: 17, height: 17 },
-  label: { fontFamily: fonts.sansMedium, fontSize: 9.5 },
+  label: { fontFamily: fonts.sansMedium, fontSize: 10.5, marginTop: 3 },
 });

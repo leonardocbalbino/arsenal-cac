@@ -61,13 +61,30 @@ export class UsuariosService {
       take: 10,
     });
 
-    const totalArmas = await this.prisma.arma.count({ where: { usuarioId, ativa: true } });
-    const totalDocumentos = await this.prisma.documento.count({ where: { usuarioId } });
+    const [totalArmas, totalDocumentos, usuario, filiacoes, docsCr, docsGuia, sessoes] = await Promise.all([
+      this.prisma.arma.count({ where: { usuarioId, ativa: true } }),
+      this.prisma.documento.count({ where: { usuarioId } }),
+      this.prisma.usuario.findUnique({ where: { id: usuarioId }, select: { crNumero: true } }),
+      this.prisma.filiacao.count({ where: { usuarioId, ativa: true } }),
+      this.prisma.documento.count({ where: { usuarioId, tipo: 'CR' } }),
+      this.prisma.documento.count({ where: { usuarioId, tipo: 'GUIA_TRAFEGO' } }),
+      this.prisma.sessaoTreino.count({ where: { usuarioId } }),
+    ]);
+
+    // Ordem lógica de quem está começando: clube → CR → arma → guia → treino.
+    const primeirosPassos = {
+      clube: filiacoes > 0,
+      cr: docsCr > 0 || !!usuario?.crNumero,
+      arma: totalArmas > 0,
+      guia: docsGuia > 0,
+      treino: sessoes > 0,
+    };
 
     return {
       totalArmas,
       totalDocumentos,
       documentosProximosVencimento,
+      primeirosPassos,
     };
   }
 

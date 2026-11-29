@@ -15,6 +15,7 @@ const NAV = [
   { href: '/app/municao', label: 'Munição', match: (p: string) => p.startsWith('/app/municao') },
   { href: '/app/documentos', label: 'Documentos', match: (p: string) => p.startsWith('/app/documentos') },
   { href: '/app/vencimentos', label: 'Vencimentos', match: (p: string) => p.startsWith('/app/vencimentos') },
+  { href: '/app/clubes', label: 'Clubes', match: (p: string) => p.startsWith('/app/clubes') },
   { href: '/app/carteiras', label: 'Carteiras', match: (p: string) => p.startsWith('/app/carteiras') },
 ];
 
