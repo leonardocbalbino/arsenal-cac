@@ -16,5 +16,6 @@ export function metaHabitualidade(usuario: { metaHabitualidade: number | null })
 /** Início do ano corrente — a habitualidade é contada por ano civil (jan–dez). */
 export function inicioAnoAtual(): Date {
   const agora = new Date();
-  return new Date(agora.getFullYear(), 0, 1);
+  // UTC: as datas de treino são gravadas como meia-noite UTC e o servidor roda em CET.
+  return new Date(Date.UTC(agora.getUTCFullYear(), 0, 1));
 }
