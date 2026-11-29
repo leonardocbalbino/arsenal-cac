@@ -56,7 +56,7 @@ export default function DocumentosListScreen() {
         const extensao = item.arquivoUrl?.split('.').pop()?.toUpperCase();
         const vencendo = dias !== null && dias <= 30;
         const meta = item.dataValidade
-          ? `${extensao ?? 'ARQUIVO'} · ${vencendo ? `vence em ${dias! < 0 ? '0' : dias} dias` : `val. ${formatDataMono(item.dataValidade)}`}`
+          ? `${extensao ?? 'ARQUIVO'} · ${vencendo ? (dias! < 0 ? 'vencido' : dias === 0 ? 'vence hoje' : `vence em ${dias} dia${dias === 1 ? '' : 's'}`) : `val. ${formatDataMono(item.dataValidade)}`}`
           : extensao
             ? `${extensao} · sem validade`
             : 'Sem arquivo anexado';
