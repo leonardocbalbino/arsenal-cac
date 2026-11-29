@@ -31,7 +31,16 @@
         ],
         "marketingUrl": "https://arsenalativo.com.br",
         "supportUrl": "https://arsenalativo.com.br/suporte",
-        "privacyPolicyUrl": "https://arsenalativo.com.br/privacidade"
+        "privacyPolicyUrl": "https://arsenalativo.com.br/privacidade",
+        "screenshots": {
+          "APP_IPHONE_67": [
+            "store-assets/ios/01-inicio.png",
+            "store-assets/ios/02-habitualidade.png",
+            "store-assets/ios/03-arsenal.png",
+            "store-assets/ios/04-documentos.png",
+            "store-assets/ios/05-municao.png"
+          ]
+        }
       },
       "en-US": {
         "title": "Arsenal Ativo",
@@ -52,7 +61,16 @@
         ],
         "marketingUrl": "https://arsenalativo.com.br",
         "supportUrl": "https://arsenalativo.com.br/suporte",
-        "privacyPolicyUrl": "https://arsenalativo.com.br/privacidade"
+        "privacyPolicyUrl": "https://arsenalativo.com.br/privacidade",
+        "screenshots": {
+          "APP_IPHONE_67": [
+            "store-assets/ios/01-inicio.png",
+            "store-assets/ios/02-habitualidade.png",
+            "store-assets/ios/03-arsenal.png",
+            "store-assets/ios/04-documentos.png",
+            "store-assets/ios/05-municao.png"
+          ]
+        }
       }
     }
   }
