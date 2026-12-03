@@ -42,3 +42,6 @@ yarn-error.*
 
 # capturas da loja (contêm dados pessoais)
 store-assets/
+
+# chave da conta de serviço da Play (nunca versionar)
+play-key.json
