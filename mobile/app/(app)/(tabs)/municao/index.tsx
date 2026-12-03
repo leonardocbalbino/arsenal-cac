@@ -17,6 +17,7 @@ export default function MunicaoScreen() {
   const [calibre, setCalibre] = useState('');
   const [tipoMovimento, setTipoMovimento] = useState<'COMPRA' | 'USO'>('COMPRA');
   const [quantidade, setQuantidade] = useState('');
+  const [valor, setValor] = useState('');
   const [armaId, setArmaId] = useState<string | undefined>();
   const [data, setData] = useState('');
 
@@ -25,11 +26,13 @@ export default function MunicaoScreen() {
     onSuccess: () => {
       setCalibre('');
       setQuantidade('');
+      setValor('');
       setData('');
       setArmaId(undefined);
       setNovoAberto(false);
       queryClient.invalidateQueries({ queryKey: ['municao-saldo'] });
       queryClient.invalidateQueries({ queryKey: ['municao'] });
+      queryClient.invalidateQueries({ queryKey: ['municao-relatorio'] });
     },
     onError: (error: any) => Alert.alert('Erro ao salvar', error?.response?.data?.message ?? 'Tente novamente'),
   });
@@ -43,7 +46,15 @@ export default function MunicaoScreen() {
       Alert.alert('Selecione a arma vinculada a este movimento');
       return;
     }
-    mutation.mutate({ calibre, tipoMovimento, quantidade: Number(quantidade), armaId, data });
+    const valorNum = Number(valor.replace(/\./g, '').replace(',', '.'));
+    mutation.mutate({
+      calibre,
+      tipoMovimento,
+      quantidade: Number(quantidade),
+      armaId,
+      data,
+      valor: tipoMovimento === 'COMPRA' && valor && valorNum > 0 ? valorNum : undefined,
+    });
   }
 
   return (
@@ -139,6 +150,9 @@ export default function MunicaoScreen() {
 
             <Field label="Calibre" value={calibre} onChangeText={setCalibre} placeholder="Ex: 9x19" />
             <Field label="Quantidade" value={quantidade} onChangeText={setQuantidade} keyboardType="number-pad" />
+            {tipoMovimento === 'COMPRA' && (
+              <Field label="Valor pago (R$, opcional)" value={valor} onChangeText={setValor} keyboardType="decimal-pad" placeholder="Ex: 250,00" />
+            )}
             <DateField label="Data" value={data} onChange={setData} />
 
             <Label>Arma vinculada</Label>

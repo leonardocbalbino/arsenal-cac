@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
+import { ProBloqueio, usePlanoPro } from '@/components/ProBloqueio';
 import { Badge, EmptyState, FAB, LoadingState, MonoLabel, ScreenTitle, StripedPlaceholder, Tone, toneOf } from '@/components/ui';
 import { listarArmas, listarManutencoes } from '@/api/armas';
 import { resolveUploadUrl } from '@/api/client';
@@ -85,6 +86,9 @@ export default function ArsenalPage() {
     );
   }, [data, busca]);
 
+  const { pro, carregando } = usePlanoPro();
+  const limiteAtingido = !carregando && !pro && (data?.filter((a) => a.ativa).length ?? 0) >= 2;
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
       <ScreenTitle
@@ -99,6 +103,10 @@ export default function ArsenalPage() {
       >
         Arsenal
       </ScreenTitle>
+
+      {limiteAtingido && (
+        <ProBloqueio titulo="Você usou as 2 armas do plano gratuito" descricao="Com o Pro o acervo é ilimitado — além de dossiê em PDF, manutenção e relatórios de munição." />
+      )}
 
       <div
         style={{

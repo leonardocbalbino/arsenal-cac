@@ -1,5 +1,5 @@
 import { apiClient } from './client';
-import { Municao } from './types';
+import { Municao, RelatorioMunicao } from './types';
 
 export interface MunicaoInput {
   calibre: string;
@@ -7,12 +7,18 @@ export interface MunicaoInput {
   quantidade: number;
   armaId: string;
   lote?: string;
+  valor?: number;
   data: string;
   observacoes?: string;
 }
 
 export async function listarMunicao() {
   const { data } = await apiClient.get<Municao[]>('/municao');
+  return data;
+}
+
+export async function relatorioMunicao() {
+  const { data } = await apiClient.get<RelatorioMunicao>('/municao/relatorio');
   return data;
 }
 

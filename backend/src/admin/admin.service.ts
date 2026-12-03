@@ -94,10 +94,12 @@ export class AdminService {
         orderBy: { _count: { tipo: 'desc' } },
       }),
     ]);
+    const usuariosPro = await this.prisma.usuario.count({ where: { proAte: { gt: agora } } });
 
     return {
       geradoEm: agora.toISOString(),
       totalUsuarios,
+      usuariosPro,
       totalArmas,
       totalDocumentos,
       totalSessoesTreino,

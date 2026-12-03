@@ -20,6 +20,8 @@ export interface Usuario {
   categoriaCac: CategoriaCac | null;
   fotoUrl: string | null;
   metaHabitualidade: number | null;
+  plano?: 'GRATIS' | 'PRO';
+  proAte?: string | null;
 }
 
 export interface Arma {

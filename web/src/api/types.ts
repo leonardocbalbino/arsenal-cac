@@ -22,6 +22,26 @@ export interface Usuario {
   fotoUrl: string | null;
   role: Role;
   metaHabitualidade: number | null;
+  plano?: Plano;
+  proAte?: string | null;
+}
+
+export type Plano = 'PRO' | 'GRATIS';
+
+export interface AssinaturaStatus {
+  plano: Plano;
+  proAte: string | null;
+  precos: { MENSAL: number; ANUAL: number };
+  pagamentosDisponiveis: boolean;
+  assinatura: { status: string; ciclo: string | null; proximoVencimento: string | null; cobrancaPendenteUrl: string | null } | null;
+}
+
+export interface RelatorioMunicao {
+  calibres: { calibre: string; comprado: number; usado: number; saldo: number; gasto: number; custoPorDisparo: number | null }[];
+  armas: { arma: string; calibre: string; disparos: number }[];
+  meses: { mes: string; disparos: number; gasto: number }[];
+  totalGasto: number;
+  totalDisparos: number;
 }
 
 export interface Arma {
@@ -105,6 +125,7 @@ export interface Municao {
   calibre: string;
   tipoMovimento: 'COMPRA' | 'USO';
   quantidade: number;
+  valor?: number | null;
   lote: string | null;
   data: string;
   notaFiscalUrl: string | null;
@@ -134,6 +155,7 @@ export interface SerieSemanal {
 export interface AdminStats {
   geradoEm: string;
   totalUsuarios: number;
+  usuariosPro?: number;
   totalArmas: number;
   totalDocumentos: number;
   totalSessoesTreino: number;

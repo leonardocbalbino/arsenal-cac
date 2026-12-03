@@ -9,6 +9,10 @@ async function baixarECompartilhar(caminho: string, nomeArquivo: string) {
   const resultado = await FileSystem.downloadAsync(`${API_URL}${caminho}`, destino, {
     headers: { Authorization: `Bearer ${token}` },
   });
+  if (resultado.status >= 400) {
+    await FileSystem.deleteAsync(resultado.uri, { idempotent: true });
+    throw new Error(resultado.status === 403 ? 'PLANO_PRO' : 'Falha ao gerar o PDF');
+  }
   if (await Sharing.isAvailableAsync()) {
     await Sharing.shareAsync(resultado.uri);
   }

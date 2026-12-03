@@ -10,6 +10,7 @@ import { baixarDossie } from '@/api/relatorios';
 import { colors, fonts } from '@/constants/theme';
 import { formatDataBr, formatMesAno } from '@/lib/format';
 import { useToastStore, useTrainingSheetStore } from '@/store/uiStore';
+import { avisarRecursoPro, ProBloqueio, usePlano } from '@/lib/plano';
 
 export default function ArmaDetalheScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -17,6 +18,7 @@ export default function ArmaDetalheScreen() {
   const queryClient = useQueryClient();
   const openSheet = useTrainingSheetStore((s) => s.openSheet);
   const showToast = useToastStore((s) => s.showToast);
+  const { pro } = usePlano();
 
   const arma = useQuery({ queryKey: ['arma', id], queryFn: () => obterArma(id!), enabled: !!id });
   const manutencoes = useQuery({ queryKey: ['manutencoes', id], queryFn: () => listarManutencoes(id!), enabled: !!id });
@@ -65,6 +67,10 @@ export default function ArmaDetalheScreen() {
   }
 
   async function gerarDossie() {
+    if (!pro) {
+      avisarRecursoPro('O dossiê completo em PDF faz parte do plano Pro.');
+      return;
+    }
     await baixarDossie();
     showToast('PDF gerado e salvo em Documentos');
   }
@@ -139,11 +145,15 @@ export default function ArmaDetalheScreen() {
           )}
         </View>
 
+        {!pro ? (
+          <ProBloqueio titulo="Registrar manutenção" descricao="Guarde limpezas, trocas de peça e revisões de cada arma com o plano Pro." />
+        ) : (
         <View style={{ gap: 11 }}>
           <DateField label="Data" value={dataManutencao} onChange={setDataManutencao} />
           <Field label="Descrição" value={descricao} onChangeText={setDescricao} placeholder="Ex: limpeza, troca de peça" />
           <Button title="Adicionar manutenção" variant="secondary" onPress={() => addManutencao.mutate()} loading={addManutencao.isPending} />
         </View>
+        )}
 
         <View style={{ flexDirection: 'row', gap: 10 }}>
           <View style={{ flex: 1 }}>

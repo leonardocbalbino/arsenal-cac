@@ -5,6 +5,8 @@ import { useRouter } from 'next/navigation';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { BackLink, Button, DateField, Field, Label, StripedPlaceholder } from '@/components/ui';
 import { criarArma } from '@/api/armas';
+import { ehBloqueioPro } from '@/api/assinatura';
+import { ProBloqueio } from '@/components/ProBloqueio';
 import { CategoriaArma } from '@/api/types';
 import { colors } from '@/lib/theme';
 import { MARCAS_ARMA, MARCA_OUTRA } from '@/lib/marcasArma';
@@ -21,6 +23,7 @@ export default function NovaArmaPage() {
   const [marcaOutra, setMarcaOutra] = useState('');
   const marca = marcaSelecionada === MARCA_OUTRA ? marcaOutra.trim() : marcaSelecionada;
   const [modelo, setModelo] = useState('');
+  const [limiteAtingido, setLimiteAtingido] = useState(false);
   const [calibre, setCalibre] = useState('');
   const [numeroSerie, setNumeroSerie] = useState('');
   const [categoria, setCategoria] = useState<CategoriaArma>('PERMITIDA');
@@ -36,6 +39,10 @@ export default function NovaArmaPage() {
       router.push('/app/arsenal');
     },
     onError: (error: unknown) => {
+      if (ehBloqueioPro(error)) {
+        setLimiteAtingido(true);
+        return;
+      }
       const message =
         error && typeof error === 'object' && 'response' in error
           ? // @ts-expect-error axios error shape
@@ -186,6 +193,11 @@ export default function NovaArmaPage() {
         <Field label="Número do CRAF (opcional)" value={crafNumero} onChange={(e) => setCrafNumero(e.target.value)} />
         <DateField label="Validade do CRAF (opcional)" value={crafValidade} onChange={setCrafValidade} />
 
+        {limiteAtingido && (
+          <div style={{ marginBottom: 12 }}>
+            <ProBloqueio titulo="Limite de 2 armas do plano gratuito" descricao="Assine o Pro para cadastrar o acervo completo, sem limite de armas." />
+          </div>
+        )}
         {erro && <p style={{ color: colors.danger, fontSize: 13, marginBottom: 12 }}>{erro}</p>}
 
         <Button title="Salvar arma" onClick={handleSubmit} loading={mutation.isPending} />

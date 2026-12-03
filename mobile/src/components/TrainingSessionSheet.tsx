@@ -9,6 +9,8 @@ import { listarFiliacoes } from '@/api/clubes';
 import { colors, fonts, ls } from '@/constants/theme';
 import { dateParaIso, formatDataBr, isoParaDateLocal } from '@/lib/format';
 import { useToastStore, useTrainingSheetStore } from '@/store/uiStore';
+import { talvezMostrarIntersticial } from '@/components/Anuncios';
+import { usePlano } from '@/lib/plano';
 
 export function TrainingSessionSheet() {
   const router = useRouter();
@@ -42,6 +44,7 @@ export function TrainingSessionSheet() {
     if (!clubeId && clubes.data?.length) setClubeId(clubes.data[0].id);
   }, [clubes.data, clubeId]);
 
+  const { pro } = usePlano();
   const mutation = useMutation({
     mutationFn: criarSessaoTreino,
     onSuccess: () => {
@@ -52,6 +55,8 @@ export function TrainingSessionSheet() {
       closeSheet();
       router.push('/(app)/habitualidade');
       showToast('Sessão registrada · habitualidade em dia');
+      // Plano grátis: tela cheia ocasional depois de concluir o registro.
+      setTimeout(() => talvezMostrarIntersticial(pro), 1200);
     },
     onError: (error: any) => {
       Alert.alert('Erro ao salvar', error?.response?.data?.message ?? 'Tente novamente');

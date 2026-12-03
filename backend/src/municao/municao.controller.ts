@@ -16,6 +16,11 @@ export class MunicaoController {
     return this.municaoService.findAll(user.userId);
   }
 
+  @Get('relatorio')
+  relatorio(@CurrentUser() user: { userId: string }) {
+    return this.municaoService.relatorio(user.userId);
+  }
+
   @Get('saldo')
   saldoPorCalibre(@CurrentUser() user: { userId: string }) {
     return this.municaoService.saldoPorCalibre(user.userId);

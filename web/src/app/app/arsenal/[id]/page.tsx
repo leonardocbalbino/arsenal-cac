@@ -4,6 +4,7 @@ import { useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { BackLink, Button, DateField, Field, LoadingState, StripedPlaceholder } from '@/components/ui';
+import { ProBloqueio, usePlanoPro } from '@/components/ProBloqueio';
 import { atualizarArma, criarManutencao, listarManutencoes, obterArma, removerArma } from '@/api/armas';
 import { resolveUploadUrl } from '@/api/client';
 import { baixarDossie } from '@/api/relatorios';
@@ -24,6 +25,7 @@ const sectionLabelStyle = {
 export default function ArmaDetalhePage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
+  const { pro } = usePlanoPro();
   const queryClient = useQueryClient();
   const openSheet = useTrainingSheetStore((s) => s.openSheet);
   const showToast = useToastStore((s) => s.showToast);
@@ -182,11 +184,15 @@ export default function ArmaDetalhePage() {
         )}
       </div>
 
+      {!pro ? (
+        <ProBloqueio titulo="Histórico de manutenção" descricao="Registre limpezas, trocas de peça e revisões de cada arma." />
+      ) : (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 11 }}>
         <DateField label="Data" value={dataManutencao} onChange={setDataManutencao} />
         <Field label="Descrição" value={descricao} onChange={(e) => setDescricao(e.target.value)} placeholder="Ex: limpeza, troca de peça" />
         <Button title="Adicionar manutenção" variant="secondary" onClick={() => addManutencao.mutate()} loading={addManutencao.isPending} />
       </div>
+      )}
 
       <div style={{ display: 'flex', gap: 10 }}>
         <div style={{ flex: 1 }}>

@@ -1,11 +1,15 @@
 import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { PlanosService } from '../planos/planos.service';
 import { CreateArmaDto } from './dto/create-arma.dto';
 import { UpdateArmaDto } from './dto/update-arma.dto';
 
 @Injectable()
 export class ArmasService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly planos: PlanosService,
+  ) {}
 
   async findAll(usuarioId: string) {
     return this.prisma.arma.findMany({
@@ -22,6 +26,7 @@ export class ArmasService {
   }
 
   async create(usuarioId: string, dto: CreateArmaDto, fotoUrlUpload?: string) {
+    await this.planos.verificarLimiteArmas(usuarioId);
     return this.prisma.arma.create({
       data: {
         ...dto,
@@ -51,6 +56,7 @@ export class ArmasService {
   }
 
   async addManutencao(usuarioId: string, armaId: string, data: { data: string; descricao: string; custo?: number }) {
+    await this.planos.exigirPro(usuarioId, 'MANUTENCAO');
     await this.findOne(usuarioId, armaId);
     return this.prisma.manutencao.create({
       data: {

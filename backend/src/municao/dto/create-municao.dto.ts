@@ -1,4 +1,5 @@
-import { IsDateString, IsIn, IsInt, IsOptional, IsPositive, IsString } from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsDateString, IsIn, IsInt, IsNumber, IsOptional, IsPositive, IsString, Min } from 'class-validator';
 
 export class CreateMunicaoDto {
   @IsString()
@@ -17,6 +18,12 @@ export class CreateMunicaoDto {
   @IsOptional()
   @IsString()
   lote?: string;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  valor?: number;
 
   @IsDateString()
   data: string;

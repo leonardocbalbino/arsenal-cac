@@ -182,6 +182,7 @@ export default function AdminPage() {
       <Secao titulo="Usuários">
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
           <StatTile label="Total" value={d.totalUsuarios} />
+          <StatTile label="Assinantes Pro" value={d.usuariosPro ?? 0} />
           <StatTile label="Novos (30 dias)" value={d.novosUsuarios30Dias} />
           <StatTile label="Ativos (7 dias)" value={d.ativos7Dias} />
           <StatTile label="Ativos (30 dias)" value={`${d.ativos30Dias} · ${retencao}%`} />

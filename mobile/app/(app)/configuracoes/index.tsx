@@ -10,6 +10,8 @@ import { useLockStore } from '@/store/lockStore';
 import { baixarDossie } from '@/api/relatorios';
 import { colors, fonts } from '@/constants/theme';
 import { META_HABITUALIDADE_PADRAO } from '@/constants/habitualidade';
+import { avisarRecursoPro } from '@/lib/plano';
+import { formatDataBr } from '@/lib/format';
 
 export default function ConfiguracoesScreen() {
   const router = useRouter();
@@ -18,6 +20,7 @@ export default function ConfiguracoesScreen() {
   const { biometricEnabled, setBiometricEnabled, unlock } = useLockStore();
 
   const perfil = useQuery({ queryKey: ['perfil'], queryFn: getPerfil });
+  const pro = perfil.data?.plano === 'PRO';
   const [crNumero, setCrNumero] = useState('');
   const [metaHabitualidade, setMetaHabitualidade] = useState('');
 
@@ -121,6 +124,17 @@ export default function ConfiguracoesScreen() {
           </View>
         </Card>
 
+        <Card style={{ gap: 6 }}>
+          <Text style={{ color: colors.text, fontFamily: fonts.sansSemiBold, fontSize: 15 }}>Seu plano: {pro ? 'Pro' : 'Grátis'}</Text>
+          <Text style={{ color: colors.textMuted, fontFamily: fonts.sans, fontSize: 13, lineHeight: 19 }}>
+            {pro
+              ? perfil.data?.proAte
+                ? `Acervo ilimitado e sem anúncios até ${formatDataBr(perfil.data.proAte)}.`
+                : 'Acervo ilimitado e sem anúncios.'
+              : 'Até 2 armas ativas, com anúncios. Documentos, vencimentos, habitualidade e carteiras estão incluídos.'}
+          </Text>
+        </Card>
+
         <Card style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
           <View style={{ flex: 1, gap: 2 }}>
             <Text style={{ color: colors.text, fontFamily: fonts.sansSemiBold, fontSize: 15 }}>Bloqueio por biometria</Text>
@@ -131,7 +145,11 @@ export default function ConfiguracoesScreen() {
 
         <Card style={{ gap: 10 }}>
           <Text style={{ color: colors.text, fontFamily: fonts.sansSemiBold, fontSize: 15 }}>Exportações</Text>
-          <Button title="Baixar dossiê completo (PDF)" variant="secondary" onPress={() => baixarDossie()} />
+          <Button
+            title={pro ? 'Baixar dossiê completo (PDF)' : 'Dossiê completo (PDF) · Pro'}
+            variant="secondary"
+            onPress={() => (pro ? baixarDossie() : avisarRecursoPro('O dossiê completo em PDF faz parte do plano Pro.'))}
+          />
         </Card>
 
         <Card style={{ gap: 10 }}>

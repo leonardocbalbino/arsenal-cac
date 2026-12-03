@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { UpdatePerfilDto } from './dto/update-perfil.dto';
+import { planoDe } from '../planos/planos.service';
 
 @Injectable()
 export class UsuariosService {
@@ -20,10 +21,11 @@ export class UsuariosService {
         role: true,
         metaHabitualidade: true,
         criadoEm: true,
+        proAte: true,
       },
     });
     if (!usuario) throw new NotFoundException('Usuário não encontrado');
-    return usuario;
+    return { ...usuario, plano: usuario.role === 'ADMIN' ? 'PRO' : planoDe(usuario.proAte) };
   }
 
   async updatePerfil(usuarioId: string, dto: UpdatePerfilDto) {

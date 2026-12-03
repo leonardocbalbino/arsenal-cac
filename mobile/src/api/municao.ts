@@ -9,6 +9,7 @@ export interface MunicaoInput {
   lote?: string;
   data: string;
   observacoes?: string;
+  valor?: number;
 }
 
 export async function listarMunicao() {

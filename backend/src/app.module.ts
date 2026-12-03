@@ -14,6 +14,7 @@ import { MunicaoModule } from './municao/municao.module';
 import { AlertasModule } from './alertas/alertas.module';
 import { RelatoriosModule } from './relatorios/relatorios.module';
 import { AdminModule } from './admin/admin.module';
+import { PlanosModule } from './planos/planos.module';
 
 @Module({
   imports: [
@@ -24,6 +25,7 @@ import { AdminModule } from './admin/admin.module';
       serveRoot: '/uploads',
     }),
     PrismaModule,
+    PlanosModule,
     AuthModule,
     UsuariosModule,
     ArmasModule,

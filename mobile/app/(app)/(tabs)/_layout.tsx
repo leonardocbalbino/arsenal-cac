@@ -1,8 +1,9 @@
 import { Tabs } from 'expo-router';
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, IconName } from '@/components/icons';
 import { colors, fonts } from '@/constants/theme';
+import { ALTURA_BANNER, BannerAnuncio, useMostraBanner, usePrepararIntersticial } from '@/components/Anuncios';
 
 function TabIcon({ name, focused }: { name: IconName; focused: boolean }) {
   return <Icon name={name} size={23} color={focused ? colors.accentText : colors.tabInactive} strokeWidth={focused ? 1.9 : 1.6} />;
@@ -15,10 +16,15 @@ function TabLabel({ label, focused }: { label: string; focused: boolean }) {
 export default function AppTabsLayout() {
   const insets = useSafeAreaInsets();
   const bottom = Math.max(insets.bottom, 10);
+  const mostraBanner = useMostraBanner();
+  usePrepararIntersticial();
   return (
+    <View style={{ flex: 1, backgroundColor: colors.bg }}>
     <Tabs
       screenOptions={{
         headerShown: false,
+        // Plano grátis: reserva a faixa do banner acima da tab bar.
+        sceneStyle: mostraBanner ? { paddingBottom: ALTURA_BANNER, backgroundColor: colors.bg } : undefined,
         tabBarStyle: [styles.tabBar, { height: 62 + bottom, paddingBottom: bottom }],
         tabBarItemStyle: { paddingTop: 0 },
       }}
@@ -67,6 +73,8 @@ export default function AppTabsLayout() {
       {/* Vencimentos entra por push a partir do Início, mas mantém a tab bar (spec). */}
       <Tabs.Screen name="vencimentos/index" options={{ href: null }} />
     </Tabs>
+    <BannerAnuncio bottom={62 + bottom} />
+    </View>
   );
 }
 

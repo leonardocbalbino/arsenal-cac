@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Badge, Button, DateField, EmptyState, FAB, Field, Label, ScreenTitle } from '@/components/ui';
 import { criarMovimentoMunicao, listarMunicao, saldoPorCalibre } from '@/api/municao';
 import { listarArmas } from '@/api/armas';
+import { RelatorioMunicao } from '@/components/RelatorioMunicao';
 import { colors, fonts } from '@/lib/theme';
 import { formatDataMono, formatDiaMes } from '@/lib/format';
 
@@ -18,6 +19,7 @@ export default function MunicaoPage() {
   const [calibre, setCalibre] = useState('');
   const [tipoMovimento, setTipoMovimento] = useState<'COMPRA' | 'USO'>('COMPRA');
   const [quantidade, setQuantidade] = useState('');
+  const [valor, setValor] = useState('');
   const [armaId, setArmaId] = useState<string | undefined>();
   const [data, setData] = useState('');
   const [erro, setErro] = useState<string | null>(null);
@@ -27,6 +29,8 @@ export default function MunicaoPage() {
     onSuccess: () => {
       setCalibre('');
       setQuantidade('');
+      setValor('');
+      queryClient.invalidateQueries({ queryKey: ['municao-relatorio'] });
       setData('');
       setArmaId(undefined);
       setErro(null);
@@ -54,7 +58,8 @@ export default function MunicaoPage() {
       return;
     }
     setErro(null);
-    mutation.mutate({ calibre, tipoMovimento, quantidade: Number(quantidade), armaId, data });
+    const valorNum = Number(valor.replace(/\./g, '').replace(',', '.'));
+    mutation.mutate({ calibre, tipoMovimento, quantidade: Number(quantidade), armaId, data, valor: tipoMovimento === 'COMPRA' && valor && valorNum > 0 ? valorNum : undefined });
   }
 
   function fecharModal() {
@@ -101,6 +106,8 @@ export default function MunicaoPage() {
           <EmptyState message="Nenhum registro de munição ainda" />
         )}
       </div>
+
+      <RelatorioMunicao />
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
         <span style={{ fontFamily: fonts.mono, fontSize: 10.5, letterSpacing: '0.16em', textTransform: 'uppercase', color: colors.textMuted, paddingBottom: 8 }}>
@@ -188,6 +195,9 @@ export default function MunicaoPage() {
 
             <Field label="Calibre" value={calibre} onChange={(e) => setCalibre(e.target.value)} placeholder="Ex: 9x19" />
             <Field label="Quantidade" value={quantidade} onChange={(e) => setQuantidade(e.target.value)} inputMode="numeric" />
+            {tipoMovimento === 'COMPRA' && (
+              <Field label="Valor pago (R$, opcional)" value={valor} onChange={(e) => setValor(e.target.value)} inputMode="decimal" placeholder="Ex: 250,00" />
+            )}
             <DateField label="Data" value={data} onChange={setData} />
 
             <div>

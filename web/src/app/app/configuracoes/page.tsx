@@ -6,12 +6,14 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button, Card, Field, ScreenTitle } from '@/components/ui';
 import { getPerfil, updatePerfil } from '@/api/auth';
 import { baixarDossie } from '@/api/relatorios';
+import { ProBloqueio, usePlanoPro } from '@/components/ProBloqueio';
 import { useAuthStore } from '@/store/authStore';
 import { colors, fonts } from '@/lib/theme';
 import { META_HABITUALIDADE_PADRAO } from '@/lib/habitualidade';
 
 export default function ConfiguracoesPage() {
   const router = useRouter();
+  const { pro } = usePlanoPro();
   const queryClient = useQueryClient();
   const signOut = useAuthStore((s) => s.signOut);
 
@@ -73,7 +75,11 @@ export default function ConfiguracoesPage() {
 
       <Card style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         <span style={{ color: colors.text, fontWeight: 600, fontSize: 15 }}>Exportações</span>
-        <Button title="Baixar dossiê completo (PDF)" variant="secondary" onClick={() => baixarDossie()} />
+        {pro ? (
+          <Button title="Baixar dossiê completo (PDF)" variant="secondary" onClick={() => baixarDossie()} />
+        ) : (
+          <ProBloqueio titulo="Dossiê completo em PDF" descricao="Todo o acervo, documentos, munição e treinos num único PDF." />
+        )}
       </Card>
 
       <Button title="Sair da conta" variant="danger" onClick={handleLogout} />

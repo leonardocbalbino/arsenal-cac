@@ -53,6 +53,11 @@ model Usuario {
   metaHabitualidade Int?
   ultimoAcessoEm    DateTime?
   ultimaPlataforma  String?
+  // Plano Pro: ativo enquanto proAte estiver no futuro (renovado pelos pagamentos do Asaas).
+  proAte              DateTime?
+  asaasCustomerId     String?
+  asaasSubscriptionId String?
+  assinaturaCiclo     String? // MENSAL | ANUAL
   criadoEm     DateTime @default(now())
   atualizadoEm DateTime @updatedAt
 
@@ -195,6 +200,7 @@ model Municao {
   calibre      String
   tipoMovimento String  // COMPRA | USO
   quantidade   Int
+  valor        Float?   // R$ pago na compra (relatório de custo por disparo)
   lote         String?
   data         DateTime
   notaFiscalUrl String?

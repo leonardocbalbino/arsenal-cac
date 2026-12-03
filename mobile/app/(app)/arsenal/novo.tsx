@@ -8,6 +8,7 @@ import { criarArma } from '@/api/armas';
 import { CategoriaArma } from '@/api/types';
 import { colors, fonts } from '@/constants/theme';
 import { MARCAS_ARMA, MARCA_OUTRA } from '@/constants/marcasArma';
+import { avisarRecursoPro, ehBloqueioPro } from '@/lib/plano';
 
 export default function NovaArmaScreen() {
   const router = useRouter();
@@ -33,6 +34,10 @@ export default function NovaArmaScreen() {
       router.back();
     },
     onError: (error: any) => {
+      if (ehBloqueioPro(error)) {
+        avisarRecursoPro(error?.response?.data?.message ?? 'O plano grátis permite até 2 armas ativas. O acervo ilimitado faz parte do plano Pro.');
+        return;
+      }
       Alert.alert('Erro ao salvar', error?.response?.data?.message ?? 'Tente novamente');
     },
   });
