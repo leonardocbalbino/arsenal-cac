@@ -25,14 +25,14 @@ export function TrainingSessionSheet() {
   const [clubeId, setClubeId] = useState<string | undefined>();
   const [clubeAberto, setClubeAberto] = useState(false);
   const [data, setData] = useState(dateParaIso(new Date()));
-  const [disparos, setDisparos] = useState(50);
+  const [disparos, setDisparos] = useState(20);
   const [armasSelecionadas, setArmasSelecionadas] = useState<string[]>([]);
   const [erro, setErro] = useState<string | null>(null);
 
   useEffect(() => {
     if (open) {
       setData(dateParaIso(new Date()));
-      setDisparos(50);
+      setDisparos(20);
       setArmasSelecionadas(armaPreselecionada ? [armaPreselecionada.id] : []);
       setClubeAberto(false);
       setErro(null);
@@ -80,7 +80,13 @@ export function TrainingSessionSheet() {
   if (!open) return null;
 
   const clubeSelecionado = clubes.data?.find((c) => c.id === clubeId);
-  const calibreAviso = armas.data?.find((a) => armasSelecionadas.includes(a.id))?.calibre;
+  const calibresSelecionados = [...new Set((armas.data ?? []).filter((a) => armasSelecionadas.includes(a.id)).map((a) => a.calibre))];
+  const avisoBaixa =
+    disparos <= 0
+      ? 'Sem baixa de munição (0 disparos)'
+      : calibresSelecionados.length > 1
+        ? `Calibres diferentes: registre a baixa de cada um em Munição`
+        : `Baixa automática de ${disparos} un. de ${calibresSelecionados[0] ?? 'munição'} no estoque`;
 
   return (
     <div
@@ -148,12 +154,20 @@ export function TrainingSessionSheet() {
             <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6 }}>
               <span style={fieldLabelStyle}>Disparos</span>
               <div style={{ ...selectRowStyle, cursor: 'default' }}>
-                <span style={{ color: colors.text, fontSize: 14 }}>{disparos}</span>
+                <input
+                  type="number"
+                  inputMode="numeric"
+                  min={0}
+                  value={disparos}
+                  onChange={(e) => setDisparos(Math.max(0, Math.floor(Number(e.target.value) || 0)))}
+                  aria-label="Disparos"
+                  style={{ background: 'transparent', border: 'none', outline: 'none', color: colors.text, fontSize: 14, width: '100%', minWidth: 0 }}
+                />
                 <div style={{ display: 'flex', gap: 10 }}>
-                  <button onClick={() => setDisparos((v) => Math.max(0, v - 10))} style={stepperBtnStyle}>
+                  <button onClick={() => setDisparos((v) => Math.max(0, v - 1))} style={stepperBtnStyle} aria-label="Menos 1">
                     −
                   </button>
-                  <button onClick={() => setDisparos((v) => v + 10)} style={stepperBtnStyle}>
+                  <button onClick={() => setDisparos((v) => v + 1)} style={stepperBtnStyle} aria-label="Mais 1">
                     +
                   </button>
                 </div>
@@ -192,7 +206,7 @@ export function TrainingSessionSheet() {
         <div style={{ display: 'flex', alignItems: 'center', gap: 9, backgroundColor: colors.accentWashBg, border: `1px solid ${colors.accentWashBorder}`, borderRadius: 11, padding: '11px 13px' }}>
           <span style={{ width: 7, height: 7, borderRadius: 99, backgroundColor: colors.accentText, flexShrink: 0 }} />
           <span style={{ fontSize: 12, lineHeight: '17px', color: 'rgba(236,239,236,.72)' }}>
-            Baixa automática de {disparos} un. de {calibreAviso ?? 'munição'} no estoque
+            {avisoBaixa}
           </span>
         </div>
 

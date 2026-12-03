@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Alert, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import DateTimePicker from '@react-native-community/datetimepicker';
@@ -25,13 +25,13 @@ export function TrainingSessionSheet() {
   const [clubeAberto, setClubeAberto] = useState(false);
   const [data, setData] = useState(dateParaIso(new Date()));
   const [dataAberta, setDataAberta] = useState(false);
-  const [disparos, setDisparos] = useState(50);
+  const [disparos, setDisparos] = useState(20);
   const [armasSelecionadas, setArmasSelecionadas] = useState<string[]>([]);
 
   useEffect(() => {
     if (open) {
       setData(dateParaIso(new Date()));
-      setDisparos(50);
+      setDisparos(20);
       setArmasSelecionadas(armaPreselecionada ? [armaPreselecionada.id] : []);
       setClubeAberto(false);
       setDataAberta(false);
@@ -76,7 +76,13 @@ export function TrainingSessionSheet() {
   }
 
   const clubeSelecionado = clubes.data?.find((c) => c.id === clubeId);
-  const calibreAviso = armas.data?.find((a) => armasSelecionadas.includes(a.id))?.calibre;
+  const calibresSelecionados = [...new Set((armas.data ?? []).filter((a) => armasSelecionadas.includes(a.id)).map((a) => a.calibre))];
+  const avisoBaixa =
+    disparos <= 0
+      ? 'Sem baixa de munição (0 disparos)'
+      : calibresSelecionados.length > 1
+        ? `Calibres diferentes: registre a baixa de cada um em Munição`
+        : `Baixa automática de ${disparos} un. de ${calibresSelecionados[0] ?? 'munição'} no estoque`;
 
   return (
     <Modal visible={open} transparent animationType="slide" onRequestClose={closeSheet}>
@@ -144,12 +150,19 @@ export function TrainingSessionSheet() {
               <View style={{ flex: 1, gap: 6 }}>
                 <Text style={styles.fieldLabel}>Disparos</Text>
                 <View style={styles.stepperRow}>
-                  <Text style={styles.stepperValue}>{disparos}</Text>
-                  <View style={{ flexDirection: 'row', gap: 10 }}>
-                    <Pressable onPress={() => setDisparos((v) => Math.max(0, v - 10))} hitSlop={8}>
+                  <TextInput
+                    value={String(disparos)}
+                    onChangeText={(t) => setDisparos(Math.max(0, parseInt(t.replace(/D/g, ''), 10) || 0))}
+                    keyboardType="number-pad"
+                    selectTextOnFocus
+                    accessibilityLabel="Disparos"
+                    style={[styles.stepperValue, { flex: 1, padding: 0 }]}
+                  />
+                  <View style={{ flexDirection: 'row', gap: 14 }}>
+                    <Pressable onPress={() => setDisparos((v) => Math.max(0, v - 1))} hitSlop={10}>
                       <Text style={styles.stepperBtn}>−</Text>
                     </Pressable>
-                    <Pressable onPress={() => setDisparos((v) => v + 10)} hitSlop={8}>
+                    <Pressable onPress={() => setDisparos((v) => v + 1)} hitSlop={10}>
                       <Text style={styles.stepperBtn}>+</Text>
                     </Pressable>
                   </View>
@@ -177,7 +190,7 @@ export function TrainingSessionSheet() {
           <View style={styles.notice}>
             <View style={styles.noticeDot} />
             <Text style={styles.noticeText}>
-              Baixa automática de {disparos} un. de {calibreAviso ?? 'munição'} no estoque
+              {avisoBaixa}
             </Text>
           </View>
 

@@ -169,7 +169,8 @@ model SessaoTreino {
   observacoes    String?
   criadoEm       DateTime @default(now())
 
-  armas SessaoTreinoArma[]
+  armas    SessaoTreinoArma[]
+  municoes Municao[]
 
   @@map("sessoes_treino")
 }
@@ -198,6 +199,9 @@ model Municao {
   data         DateTime
   notaFiscalUrl String?
   observacoes  String?
+  // Baixa gerada automaticamente por uma sessão de treino (apagada junto com ela).
+  sessaoTreinoId String?
+  sessaoTreino   SessaoTreino? @relation(fields: [sessaoTreinoId], references: [id], onDelete: Cascade)
   criadoEm     DateTime @default(now())
 
   @@map("municoes")

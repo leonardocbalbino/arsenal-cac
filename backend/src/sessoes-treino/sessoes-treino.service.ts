@@ -26,17 +26,41 @@ export class SessoesTreinoService {
   }
 
   async create(usuarioId: string, dto: CreateSessaoTreinoDto, comprovanteUrl?: string) {
+    const armasIds = [...new Set(dto.armasIds)];
+    const armas = await this.prisma.arma.findMany({ where: { id: { in: armasIds }, usuarioId } });
+    if (armas.length !== armasIds.length) throw new ForbiddenException('Arma não encontrada no seu acervo');
+
+    const data = new Date(dto.data);
+    const disparos = Number(dto.municaoGastaQtd ?? 0);
+    const calibres = [...new Set(armas.map((a) => a.calibre))];
+
     return this.prisma.sessaoTreino.create({
       data: {
         usuarioId,
         clubeId: dto.clubeId,
-        data: new Date(dto.data),
+        data,
         municaoGastaQtd: dto.municaoGastaQtd,
         observacoes: dto.observacoes,
         comprovanteUrl,
         armas: {
-          create: dto.armasIds.map((armaId) => ({ armaId })),
+          create: armasIds.map((armaId) => ({ armaId })),
         },
+        // Baixa automática no estoque quando todas as armas usam o mesmo calibre.
+        // Com calibres diferentes não dá para saber a divisão: o app pede o registro manual.
+        municoes:
+          disparos > 0 && calibres.length === 1
+            ? {
+                create: {
+                  usuarioId,
+                  armaId: armas.length === 1 ? armas[0].id : undefined,
+                  calibre: calibres[0],
+                  tipoMovimento: 'USO',
+                  quantidade: disparos,
+                  data,
+                  observacoes: 'Treino',
+                },
+              }
+            : undefined,
       },
       include: { armas: { include: { arma: true } }, clube: true },
     });
