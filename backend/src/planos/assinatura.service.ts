@@ -2,6 +2,7 @@ import { BadRequestException, Injectable, Logger, NotFoundException, Unauthorize
 import { timingSafeEqual } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
 import { AsaasService } from './asaas.service';
+import { ConfiguracoesService } from './configuracoes.service';
 import { planoDe } from './planos.service';
 
 export const PRECOS = { MENSAL: 9.9, ANUAL: 79.9 } as const;
@@ -28,13 +29,15 @@ export class AssinaturaService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly asaas: AsaasService,
+    private readonly config: ConfiguracoesService,
   ) {}
 
   async status(usuarioId: string) {
     const u = await this.prisma.usuario.findUnique({ where: { id: usuarioId } });
     if (!u) throw new NotFoundException();
     let assinatura: { status: string; ciclo: string | null; proximoVencimento: string | null; cobrancaPendenteUrl: string | null } | null = null;
-    if (u.asaasSubscriptionId && this.asaas.configurado) {
+    const pagamentosDisponiveis = await this.asaas.configurado();
+    if (u.asaasSubscriptionId && pagamentosDisponiveis) {
       try {
         const sub = await this.asaas.buscarAssinatura(u.asaasSubscriptionId);
         const pendente = (await this.asaas.cobrancasDaAssinatura(u.asaasSubscriptionId)).data.find((c) => ['PENDING', 'OVERDUE'].includes(c.status));
@@ -52,7 +55,7 @@ export class AssinaturaService {
       plano: u.role === 'ADMIN' ? 'PRO' : planoDe(u.proAte),
       proAte: u.proAte,
       precos: PRECOS,
-      pagamentosDisponiveis: this.asaas.configurado,
+      pagamentosDisponiveis,
       assinatura,
     };
   }
@@ -104,7 +107,7 @@ export class AssinaturaService {
 
   /** Webhook do Asaas: renova/encerra o Pro conforme os eventos de cobrança. */
   async webhook(token: string | undefined, corpo: { event?: string; payment?: { subscription?: string; customer?: string; dueDate?: string; externalReference?: string } }) {
-    const esperado = process.env.ASAAS_WEBHOOK_TOKEN ?? '';
+    const esperado = (await this.config.get('asaas.webhookToken')) ?? process.env.ASAAS_WEBHOOK_TOKEN ?? '';
     const recebido = token ?? '';
     if (!esperado || esperado.length !== recebido.length || !timingSafeEqual(Buffer.from(esperado), Buffer.from(recebido))) {
       throw new UnauthorizedException();

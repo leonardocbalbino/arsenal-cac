@@ -3,6 +3,7 @@ import { IsIn, IsString } from 'class-validator';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { CurrentUser } from '../auth/current-user.decorator';
 import { AssinaturaService, Ciclo } from './assinatura.service';
+import { ConfiguracoesService } from './configuracoes.service';
 
 class CheckoutDto {
   @IsIn(['MENSAL', 'ANUAL'])
@@ -14,7 +15,16 @@ class CheckoutDto {
 
 @Controller()
 export class PlanosController {
-  constructor(private readonly assinatura: AssinaturaService) {}
+  constructor(
+    private readonly assinatura: AssinaturaService,
+    private readonly config: ConfiguracoesService,
+  ) {}
+
+  /** Config pública do app (IDs de bloco de anúncio). */
+  @Get('config/app')
+  configApp() {
+    return this.config.paraApp();
+  }
 
   @UseGuards(JwtAuthGuard)
   @Get('assinatura')

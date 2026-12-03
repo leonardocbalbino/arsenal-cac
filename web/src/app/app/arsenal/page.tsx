@@ -4,7 +4,8 @@ import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { ProBloqueio, usePlanoPro } from '@/components/ProBloqueio';
-import { Badge, EmptyState, FAB, LoadingState, MonoLabel, ScreenTitle, StripedPlaceholder, Tone, toneOf } from '@/components/ui';
+import { Badge, EmptyState, FAB, MonoLabel, ScreenTitle, StripedPlaceholder, Tone, toneOf } from '@/components/ui';
+import { SkLista } from '@/components/brand';
 import { listarArmas, listarManutencoes } from '@/api/armas';
 import { resolveUploadUrl } from '@/api/client';
 import { Arma } from '@/api/types';
@@ -130,7 +131,7 @@ export default function ArsenalPage() {
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
         {isLoading ? (
-          <LoadingState />
+          <SkLista />
         ) : armas.length ? (
           armas.map((item, index) => (
             <ArmaCard key={item.id} item={item} primeira={index === 0} onClick={() => router.push(`/app/arsenal/${item.id}`)} />

@@ -15,6 +15,7 @@ import {
 } from '@/components/ui';
 import { Icon } from '@/components/icons';
 import { PrimeirosPassos } from '@/components/PrimeirosPassos';
+import { MarcaTopo, Sk, SkLista } from '@/components/brand';
 import { getDashboard, getPerfil } from '@/api/auth';
 import { obterStatusHabitualidade } from '@/api/sessoesTreino';
 import { listarVencimentos } from '@/api/documentos';
@@ -73,23 +74,50 @@ export default function DashboardScreen() {
       style={{ backgroundColor: colors.bg }}
       refreshControl={<RefreshControl refreshing={refrescando} onRefresh={refrescar} tintColor={colors.accentText} />}
     >
-      <View style={{ gap: 18, paddingHorizontal: 20, paddingTop: 76, paddingBottom: 24 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-          <View style={{ gap: 3 }}>
-            <Text style={{ fontSize: 22, fontFamily: fonts.sansSemiBold, color: colors.text, letterSpacing: ls(22, -0.02) }}>
-              {perfil.data?.nome ?? '···'}
-            </Text>
-            <Text style={{ fontFamily: fonts.mono, fontSize: 11, letterSpacing: ls(11, 0.06), color: colors.textMuted }}>
-              {[perfil.data?.crNumero ? `CR ${perfil.data.crNumero}` : null, perfil.data?.categoriaCac].filter(Boolean).join(' · ') || 'PERFIL'}
-            </Text>
-          </View>
-          <Pressable onPress={() => router.push('/(app)/configuracoes')} style={styles.avatar}>
-            <Text style={{ fontFamily: fonts.mono, fontSize: 13, color: 'rgba(236,239,236,.6)' }}>{iniciais(perfil.data?.nome)}</Text>
-          </Pressable>
+      <View style={{ gap: 18, paddingHorizontal: 20, paddingTop: 64, paddingBottom: 24 }}>
+        <MarcaTopo />
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: 48 }}>
+          {perfil.data ? (
+            <View style={{ gap: 3, flex: 1 }}>
+              <Text style={{ fontSize: 22, fontFamily: fonts.sansSemiBold, color: colors.text, letterSpacing: ls(22, -0.02) }}>{perfil.data.nome}</Text>
+              <Text style={{ fontFamily: fonts.mono, fontSize: 11, letterSpacing: ls(11, 0.06), color: colors.textMuted }}>
+                {[perfil.data.crNumero ? `CR ${perfil.data.crNumero}` : null, perfil.data.categoriaCac].filter(Boolean).join(' · ') || 'PERFIL'}
+              </Text>
+            </View>
+          ) : (
+            <View style={{ gap: 8 }}>
+              <Sk w={170} h={20} />
+              <Sk w={120} h={10} />
+            </View>
+          )}
+          {perfil.data ? (
+            <Pressable onPress={() => router.push('/(app)/configuracoes')} style={styles.avatar} accessibilityLabel="Configurações">
+              <Text style={{ fontFamily: fonts.mono, fontSize: 13, color: 'rgba(236,239,236,.7)' }}>{iniciais(perfil.data.nome)}</Text>
+            </Pressable>
+          ) : (
+            <Sk w={40} h={40} r={12} />
+          )}
         </View>
 
         <PrimeirosPassos passos={dashboard.data?.primeirosPassos} />
 
+        {!hab ? (
+          <GradientCard>
+            <View style={{ gap: 12 }}>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                <Sk w={100} h={10} />
+                <Sk w={60} h={20} r={99} />
+              </View>
+              <Sk w={170} h={44} r={8} />
+              <View style={{ flexDirection: 'row', gap: 5 }}>
+                {[0, 1, 2, 3].map((i) => (
+                  <Sk key={i} w="100%" h={8} r={4} style={{ flex: 1, width: undefined }} />
+                ))}
+              </View>
+              <Sk w="75%" h={10} />
+            </View>
+          </GradientCard>
+        ) : (
         <GradientCard>
           <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
             <MonoLabel style={{ fontSize: 10.5, letterSpacing: ls(10.5, 0.16), textTransform: 'uppercase' }}>Habitualidade</MonoLabel>
@@ -105,9 +133,10 @@ export default function DashboardScreen() {
           </View>
           <BarRow segments={barras} />
           <Text style={{ fontSize: 12, color: colors.textMuted, fontFamily: fonts.sans }}>
-            {hab ? `${formatFimPeriodo(hab.inicioPeriodo, hab.periodoMeses)} · comprovante gerado automaticamente` : 'Carregando...'}
+            {`${formatFimPeriodo(hab.inicioPeriodo, hab.periodoMeses)} · comprovante gerado automaticamente`}
           </Text>
         </GradientCard>
+        )}
 
         <View style={{ flexDirection: 'row', gap: 10 }}>
           <Pressable onPress={() => openSheet()} style={[styles.quickAction, { backgroundColor: colors.accent }]}>
@@ -126,7 +155,9 @@ export default function DashboardScreen() {
 
         <View style={{ gap: 9 }}>
           <SectionHeader label="Vencimentos" actionLabel="Ver todos" onAction={() => router.push('/(app)/vencimentos')} />
-          {vencimentos.data?.length ? (
+          {vencimentos.isLoading ? (
+            <SkLista icone={false} />
+          ) : vencimentos.data?.length ? (
             vencimentos.data.slice(0, 3).map((doc) => {
               const dias = diasRestantes(doc.dataValidade);
               return (

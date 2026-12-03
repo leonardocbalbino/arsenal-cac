@@ -6,6 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { getPerfil } from '@/api/auth';
 import { colors, fonts } from '@/lib/theme';
+import { BarraTopo, Lockup, Sk } from '@/components/brand';
 import { useAuthStore } from '@/store/authStore';
 
 const NAV = [
@@ -34,6 +35,7 @@ export function AppShell({ children }: PropsWithChildren) {
 
   return (
     <div style={{ minHeight: '100vh', display: 'flex', backgroundColor: colors.bg }}>
+      <BarraTopo />
       <aside
         style={{
           width: 232,
@@ -45,8 +47,8 @@ export function AppShell({ children }: PropsWithChildren) {
           gap: 28,
         }}
       >
-        <Link href="/app" style={{ fontSize: 17, fontWeight: 600, color: colors.text, padding: '0 8px' }}>
-          Arsenal Ativo
+        <Link href="/app" aria-label="Arsenal Ativo — início" style={{ padding: '0 8px' }}>
+          <Lockup size={24} fontSize={16} />
         </Link>
 
         <nav style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
@@ -89,7 +91,16 @@ export function AppShell({ children }: PropsWithChildren) {
           )}
         </nav>
 
-        <div style={{ marginTop: 'auto', display: 'flex', alignItems: 'center', gap: 10, padding: '0 8px' }}>
+        {!perfil.data ? (
+          <div style={{ marginTop: 'auto', display: 'flex', alignItems: 'center', gap: 10, padding: '0 8px' }}>
+            <Sk w={34} h={34} r={10} />
+            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <Sk w={100} h={11} />
+              <Sk w={36} h={9} />
+            </div>
+          </div>
+        ) : (
+        <div className="aa-in" style={{ marginTop: 'auto', display: 'flex', alignItems: 'center', gap: 10, padding: '0 8px' }}>
           <div
             style={{
               width: 34,
@@ -109,7 +120,7 @@ export function AppShell({ children }: PropsWithChildren) {
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ fontSize: 12.5, color: colors.text, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-              {perfil.data?.nome ?? '···'}
+              {perfil.data.nome}
             </div>
             <button
               onClick={() => {
@@ -122,6 +133,7 @@ export function AppShell({ children }: PropsWithChildren) {
             </button>
           </div>
         </div>
+        )}
       </aside>
 
       <main style={{ flex: 1, minWidth: 0, padding: '40px 44px' }}>

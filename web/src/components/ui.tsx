@@ -2,6 +2,7 @@
 
 import { CSSProperties, PropsWithChildren, ReactNode, useState } from 'react';
 import { colors, fonts, radius } from '@/lib/theme';
+import { SpinnerBotao, SpinnerMira } from '@/components/brand';
 
 export type Tone = 'accent' | 'warn' | 'danger' | 'neutral';
 
@@ -256,8 +257,11 @@ export function Button({
   disabled,
   style,
   type = 'button',
+  loadingTitle,
 }: {
   title: string;
+  /** Rótulo no gerúndio enquanto carrega (ex.: "Salvando…"). */
+  loadingTitle?: string;
   onClick?: () => void;
   variant?: 'primary' | 'secondary' | 'danger';
   compact?: boolean;
@@ -279,7 +283,7 @@ export function Button({
     color: variant === 'primary' ? colors.onAccent : colors.text,
     fontSize: compact ? 13.5 : 15,
     fontWeight: 600,
-    opacity: disabled || loading ? 0.6 : 1,
+    opacity: disabled && !loading ? 0.6 : 1,
     ...style,
   };
   return (
@@ -291,7 +295,14 @@ export function Button({
       onMouseLeave={() => setHover(false)}
       style={base}
     >
-      {loading ? '···' : title}
+      {loading ? (
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+          <SpinnerBotao cor={variant === 'primary' ? colors.onAccent : colors.accentText} trilho={variant === 'primary' ? 'rgba(234,243,239,0.3)' : 'rgba(236,239,236,0.2)'} />
+          {loadingTitle ?? title}
+        </span>
+      ) : (
+        title
+      )}
     </button>
   );
 }
@@ -474,8 +485,8 @@ export function EmptyState({ message }: { message: string }) {
 
 export function LoadingState() {
   return (
-    <div style={{ padding: 24, textAlign: 'center' }}>
-      <span style={{ color: colors.accentText, fontSize: 13, fontFamily: fonts.mono }}>CARREGANDO…</span>
+    <div style={{ padding: 32, display: 'flex', justifyContent: 'center' }}>
+      <SpinnerMira size={40} />
     </div>
   );
 }

@@ -226,3 +226,12 @@ model Alerta {
 
   @@map("alertas")
 }
+
+// Configurações do sistema editáveis no painel admin. Valores secretos são cifrados (AES-256-GCM).
+model Configuracao {
+  chave        String   @id
+  valor        String
+  atualizadoEm DateTime @updatedAt
+
+  @@map("configuracoes")
+}

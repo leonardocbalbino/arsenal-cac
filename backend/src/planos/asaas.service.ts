@@ -1,24 +1,40 @@
 import { HttpException, Injectable, Logger, ServiceUnavailableException } from '@nestjs/common';
+import { ConfiguracoesService } from './configuracoes.service';
+
+const URLS = { sandbox: 'https://api-sandbox.asaas.com/v3', producao: 'https://api.asaas.com/v3' };
 
 /** Cliente mínimo da API v3 do Asaas (https://docs.asaas.com). */
 @Injectable()
 export class AsaasService {
   private readonly logger = new Logger(AsaasService.name);
 
-  get configurado() {
-    return !!process.env.ASAAS_API_KEY;
+  constructor(private readonly config: ConfiguracoesService) {}
+
+  /** Credenciais: painel admin primeiro, variáveis de ambiente como reserva. */
+  private async credenciais() {
+    const apiKey = (await this.config.get('asaas.apiKey')) ?? process.env.ASAAS_API_KEY;
+    const ambiente = await this.config.get('asaas.ambiente');
+    const baseUrl = ambiente === 'producao' || ambiente === 'sandbox' ? URLS[ambiente] : (process.env.ASAAS_BASE_URL ?? URLS.sandbox);
+    return { apiKey, baseUrl };
   }
 
-  private get baseUrl() {
-    return process.env.ASAAS_BASE_URL ?? 'https://api-sandbox.asaas.com/v3';
+  async configurado() {
+    return !!(await this.credenciais()).apiKey;
+  }
+
+  /** Testa a chave consultando o saldo da conta. */
+  async testar() {
+    const r = await this.req<{ balance: number }>('GET', '/finance/balance');
+    return { ok: true, saldo: r.balance };
   }
 
   private async req<T>(metodo: 'GET' | 'POST' | 'DELETE', caminho: string, corpo?: unknown): Promise<T> {
-    if (!this.configurado) throw new ServiceUnavailableException('Pagamentos ainda não configurados.');
-    const res = await fetch(`${this.baseUrl}${caminho}`, {
+    const { apiKey, baseUrl } = await this.credenciais();
+    if (!apiKey) throw new ServiceUnavailableException('Pagamentos ainda não configurados.');
+    const res = await fetch(`${baseUrl}${caminho}`, {
       method: metodo,
       headers: {
-        access_token: process.env.ASAAS_API_KEY as string,
+        access_token: apiKey,
         'Content-Type': 'application/json',
         'User-Agent': 'arsenal-ativo-api',
       },

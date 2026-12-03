@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Alert, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 import { Link, useRouter } from 'expo-router';
 import { Button, Field, Screen, Subtitle, Title } from '@/components/ui';
+import { CabecalhoAuth } from '@/components/brand';
 import { register } from '@/api/auth';
 import { useAuthStore } from '@/store/authStore';
 import { colors } from '@/constants/theme';
@@ -36,6 +37,7 @@ export default function RegisterScreen() {
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
         <Screen>
+          <CabecalhoAuth />
           <Title>Criar conta</Title>
           <Subtitle>Cadastre-se para gerenciar seu arsenal e documentos CAC</Subtitle>
 
@@ -44,7 +46,7 @@ export default function RegisterScreen() {
           <Field label="Senha (mín. 8 caracteres)" secureTextEntry value={senha} onChangeText={setSenha} />
           <Field label="Nº do CR (opcional)" value={crNumero} onChangeText={setCrNumero} />
 
-          <Button title="Cadastrar" onPress={handleSubmit} loading={carregando} />
+          <Button title="Cadastrar" onPress={handleSubmit} loading={carregando} loadingTitle="Criando conta…" />
 
           <Link href="/(auth)/login" style={{ marginTop: 16, textAlign: 'center', color: colors.textMuted }}>
             Já tem conta? Entrar

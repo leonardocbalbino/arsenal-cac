@@ -43,3 +43,22 @@ textarea::placeholder {
 .legal ul { padding-left: 22px; }
 .legal li { margin: 6px 0; }
 .legal a { color: #4E9C82; text-decoration: underline; text-underline-offset: 2px; }
+
+/* Kit de loadings (mira, skeleton, barra de topo) */
+@keyframes aa-spin { to { transform: rotate(360deg); } }
+@keyframes aa-pulse { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+@keyframes aa-dot { 0%, 100% { transform: scale(1); } 50% { transform: scale(.55); } }
+@keyframes aa-draw { 0% { stroke-dashoffset: 157; } 55%, 100% { stroke-dashoffset: 0; } }
+@keyframes aa-bar { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
+@keyframes aa-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.aa-ring { transform-origin: 50px 50px; animation: aa-spin 1.1s linear infinite; }
+.aa-cdot { transform-origin: 50px 50px; animation: aa-dot 1.1s ease-in-out infinite; }
+.aa-drawring { stroke-dasharray: 157; animation: aa-draw 1.8s cubic-bezier(.6,0,.3,1) infinite; }
+.aa-sk { background: #1f2522; border-radius: 6px; animation: aa-pulse 1.4s ease-in-out infinite; }
+.aa-bar { animation: aa-bar 1.3s ease-in-out infinite; }
+.aa-btnspin { animation: aa-spin .8s linear infinite; }
+.aa-in { animation: aa-in .35s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .aa-ring, .aa-cdot, .aa-drawring, .aa-sk, .aa-bar, .aa-btnspin { animation-duration: 3s; }
+  .aa-in { animation: none; }
+}

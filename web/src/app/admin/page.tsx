@@ -5,6 +5,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { ScreenTitle, LoadingState, MonoLabel } from '@/components/ui';
 import { StatTile, BarList, WeeklyBars } from '@/components/admin/Stats';
 import { getAdminStats, getAdminUsuarios } from '@/api/admin';
+import { ConfiguracoesSistema } from '@/components/admin/Configuracoes';
 import { rotuloTipo } from '@/lib/format';
 import { colors, fonts } from '@/lib/theme';
 import type { TipoDocumento } from '@/api/types';
@@ -230,6 +231,10 @@ export default function AdminPage() {
         />
         <BarList title="Calibres mais comuns" items={d.armasPorCalibre.map((item) => ({ label: item.calibre, value: item.total }))} />
       </div>
+
+      <Secao titulo="Configurações do sistema">
+        <ConfiguracoesSistema />
+      </Secao>
 
       <Secao titulo="Usuários cadastrados">
         <TabelaUsuarios />

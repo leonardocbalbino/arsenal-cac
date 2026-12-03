@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Alert, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 import { Link, useRouter } from 'expo-router';
 import { Button, Field, Screen, Subtitle, Title } from '@/components/ui';
+import { CabecalhoAuth } from '@/components/brand';
 import { login } from '@/api/auth';
 import { useAuthStore } from '@/store/authStore';
 import { colors } from '@/constants/theme';
@@ -34,13 +35,14 @@ export default function LoginScreen() {
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled">
         <Screen>
+          <CabecalhoAuth />
           <Title>Entrar</Title>
           <Subtitle>Acesse seu arsenal, documentos e habitualidade CAC</Subtitle>
 
           <Field label="E-mail" autoCapitalize="none" keyboardType="email-address" value={email} onChangeText={setEmail} />
           <Field label="Senha" secureTextEntry value={senha} onChangeText={setSenha} />
 
-          <Button title="Entrar" onPress={handleSubmit} loading={carregando} />
+          <Button title="Entrar" onPress={handleSubmit} loading={carregando} loadingTitle="Entrando…" />
 
           <Link href="/(auth)/register" style={{ marginTop: 16, textAlign: 'center', color: colors.textMuted }}>
             Não tem conta? Cadastre-se

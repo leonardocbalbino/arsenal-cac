@@ -3,7 +3,8 @@
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
-import { Chip, EmptyState, GhostFAB, LoadingState, ScreenTitle, StripedPlaceholder } from '@/components/ui';
+import { Chip, EmptyState, GhostFAB, ScreenTitle, StripedPlaceholder } from '@/components/ui';
+import { SkLista } from '@/components/brand';
 import { listarDocumentos } from '@/api/documentos';
 import { TipoDocumento } from '@/api/types';
 import { colors, fonts } from '@/lib/theme';
@@ -45,7 +46,7 @@ export default function DocumentosPage() {
       </div>
 
       {isLoading && !data ? (
-        <LoadingState />
+        <SkLista />
       ) : documentos.length === 0 ? (
         <EmptyState message="Nenhum documento cadastrado ainda" />
       ) : (

@@ -7,6 +7,7 @@ import { Button, Field } from '@/components/ui';
 import { register } from '@/api/auth';
 import { useAuthStore } from '@/store/authStore';
 import { colors, fonts } from '@/lib/theme';
+import { AuthLayout } from '@/components/AuthLayout';
 
 export default function RegistroPage() {
   const router = useRouter();
@@ -43,7 +44,7 @@ export default function RegistroPage() {
   }
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg, padding: 20 }}>
+    <AuthLayout>
       <form onSubmit={handleSubmit} style={{ width: '100%', maxWidth: 380 }}>
         <h1 style={{ fontSize: 26, fontWeight: 600, color: colors.text, marginBottom: 6 }}>Criar conta</h1>
         <p style={{ fontSize: 14, color: colors.textMuted, fontFamily: fonts.sans, marginBottom: 24 }}>
@@ -57,7 +58,7 @@ export default function RegistroPage() {
 
         {erro && <p style={{ color: colors.danger, fontSize: 13, marginBottom: 12 }}>{erro}</p>}
 
-        <Button title="Cadastrar" type="submit" loading={carregando} />
+        <Button title="Cadastrar" type="submit" loading={carregando} loadingTitle="Criando conta…" />
 
         <p style={{ marginTop: 16, textAlign: 'center', color: colors.textMuted, fontSize: 13.5 }}>
           Já tem conta?{' '}
@@ -66,6 +67,6 @@ export default function RegistroPage() {
           </Link>
         </p>
       </form>
-    </div>
+    </AuthLayout>
   );
 }

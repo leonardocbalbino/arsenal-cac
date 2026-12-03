@@ -16,6 +16,7 @@ import Svg, { Defs, Pattern, Rect } from 'react-native-svg';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { colors, fonts, ls, radius, spacing } from '@/constants/theme';
 import { dateParaIso, formatDataBr, isoParaDateLocal } from '@/lib/format';
+import { SpinnerBotao, SpinnerMira } from '@/components/brand';
 
 export { ls };
 
@@ -245,8 +246,11 @@ export function Button({
   loading,
   disabled,
   style,
+  loadingTitle,
 }: {
   title: string;
+  /** Rótulo no gerúndio enquanto carrega (ex.: "Salvando…"). */
+  loadingTitle?: string;
   onPress: () => void;
   variant?: 'primary' | 'secondary' | 'danger';
   compact?: boolean;
@@ -263,13 +267,16 @@ export function Button({
         variant === 'secondary' && styles.buttonSecondary,
         variant === 'danger' && styles.buttonDanger,
         compact && styles.buttonCompact,
-        (disabled || loading) && { opacity: 0.6 },
+        disabled && !loading && { opacity: 0.6 },
         pressed && !disabled && !loading && { backgroundColor: variant === 'primary' ? colors.accentHover : colors.surfaceHover },
         style,
       ]}
     >
       {loading ? (
-        <ActivityIndicator color={variant === 'primary' ? colors.onAccent : colors.text} />
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          <SpinnerBotao cor={variant === 'primary' ? colors.onAccent : colors.accentText} trilho={variant === 'primary' ? 'rgba(234,243,239,0.3)' : 'rgba(236,239,236,0.2)'} />
+          <Text style={[styles.buttonText, compact && styles.buttonTextCompact, variant !== 'primary' && { color: colors.text }]}>{loadingTitle ?? title}</Text>
+        </View>
       ) : (
         <Text style={[styles.buttonText, compact && styles.buttonTextCompact, variant !== 'primary' && { color: colors.text }]}>{title}</Text>
       )}
@@ -397,7 +404,7 @@ export function EmptyState({ message }: { message: string }) {
 export function LoadingState() {
   return (
     <View style={styles.empty}>
-      <ActivityIndicator color={colors.accentText} />
+      <SpinnerMira size={40} />
     </View>
   );
 }

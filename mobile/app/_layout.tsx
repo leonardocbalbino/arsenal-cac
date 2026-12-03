@@ -22,6 +22,7 @@ import { colors } from '@/constants/theme';
 import { LockGate } from '@/components/LockGate';
 import { Toast } from '@/components/Toast';
 import { TrainingSessionSheet } from '@/components/TrainingSessionSheet';
+import { TelaAbertura } from '@/components/brand';
 
 function useProtectedRoute() {
   const { accessToken, hydrated } = useAuthStore();
@@ -68,7 +69,7 @@ export default function RootLayout() {
     loadLock();
   }, [hydrate, loadLock]);
 
-  if (!fontsLoaded) return null;
+  if (!fontsLoaded) return <TelaAbertura />;
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>

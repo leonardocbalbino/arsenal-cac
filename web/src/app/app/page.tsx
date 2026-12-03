@@ -12,6 +12,7 @@ import { saldoPorCalibre } from '@/api/municao';
 import { colors, fonts } from '@/lib/theme';
 import { diasRestantes, formatContagem, formatFimPeriodo, metaVencimento, tituloVencimento } from '@/lib/format';
 import { useTrainingSheetStore } from '@/store/uiStore';
+import { Sk, SkLista } from '@/components/brand';
 
 function iniciais(nome?: string) {
   if (!nome) return '··';
@@ -36,12 +37,19 @@ export default function DashboardPage() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-          <span style={{ fontSize: 22, fontWeight: 600, color: colors.text, letterSpacing: '-0.02em' }}>{perfil.data?.nome ?? '···'}</span>
-          <span style={{ fontFamily: fonts.mono, fontSize: 11, letterSpacing: '0.06em', color: colors.textMuted }}>
-            {[perfil.data?.crNumero ? `CR ${perfil.data.crNumero}` : null, perfil.data?.categoriaCac].filter(Boolean).join(' · ') || 'PERFIL'}
-          </span>
-        </div>
+        {!perfil.data ? (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <Sk w={200} h={22} />
+            <Sk w={150} h={10} />
+          </div>
+        ) : (
+          <div className="aa-in" style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+            <span style={{ fontSize: 22, fontWeight: 600, color: colors.text, letterSpacing: '-0.02em' }}>{perfil.data.nome}</span>
+            <span style={{ fontFamily: fonts.mono, fontSize: 11, letterSpacing: '0.06em', color: colors.textMuted }}>
+              {[perfil.data.crNumero ? `CR ${perfil.data.crNumero}` : null, perfil.data.categoriaCac].filter(Boolean).join(' · ') || 'PERFIL'}
+            </span>
+          </div>
+        )}
         <button
           onClick={() => router.push('/app/configuracoes')}
           style={{
@@ -58,14 +66,31 @@ export default function DashboardPage() {
             color: 'rgba(236,239,236,.6)',
           }}
         >
-          {iniciais(perfil.data?.nome)}
+          {perfil.data ? iniciais(perfil.data.nome) : <Sk w={42} h={42} r={12} />}
         </button>
       </div>
 
       <PrimeirosPassos passos={dashboard.data?.primeirosPassos} />
 
+      {!hab ? (
+        <GradientCard>
+          <div role="status" aria-label="Carregando habitualidade" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+              <Sk w={110} h={10} />
+              <Sk w={64} h={20} r={99} />
+            </div>
+            <Sk w={190} h={44} r={8} />
+            <div style={{ display: 'flex', gap: 6 }}>
+              {[0, 1, 2, 3].map((i) => (
+                <Sk key={i} w="100%" h={8} r={4} style={{ flex: 1 }} />
+              ))}
+            </div>
+            <Sk w="55%" h={10} />
+          </div>
+        </GradientCard>
+      ) : (
       <GradientCard>
-        <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
+        <div className="aa-in" style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
           <MonoLabel style={{ fontSize: 10.5, letterSpacing: '0.16em', textTransform: 'uppercase' }}>Habitualidade</MonoLabel>
           <EmDiaPill emDia={hab?.emDia ?? true} faltam={hab?.faltam} />
         </div>
@@ -77,9 +102,10 @@ export default function DashboardPage() {
         </div>
         <BarRow segments={barras} />
         <span style={{ fontSize: 12, color: colors.textMuted }}>
-          {hab ? `${formatFimPeriodo(hab.inicioPeriodo, hab.periodoMeses)} · comprovante gerado automaticamente` : 'Carregando...'}
+          {`${formatFimPeriodo(hab.inicioPeriodo, hab.periodoMeses)} · comprovante gerado automaticamente`}
         </span>
       </GradientCard>
+      )}
 
       <div style={{ display: 'flex', gap: 10 }}>
         <button
@@ -118,7 +144,9 @@ export default function DashboardPage() {
             Ver todos
           </Link>
         </div>
-        {vencimentos.data?.length ? (
+        {vencimentos.isLoading ? (
+          <SkLista icone={false} />
+        ) : vencimentos.data?.length ? (
           vencimentos.data.slice(0, 5).map((doc) => {
             const dias = diasRestantes(doc.dataValidade);
             return (

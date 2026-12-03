@@ -1,20 +1,36 @@
 import { useEffect, useState } from 'react';
 import { Platform, View } from 'react-native';
+import { useQuery } from '@tanstack/react-query';
 import mobileAds, { AdEventType, BannerAd, BannerAdSize, InterstitialAd, TestIds } from 'react-native-google-mobile-ads';
+import { apiClient } from '@/api/client';
 import { usePlano } from '@/lib/plano';
 import { colors } from '@/constants/theme';
 
 /**
- * IDs de bloco do AdMob. Em desenvolvimento usamos sempre os IDs de teste do Google.
- * Em produção, se o ID estiver vazio, o anúncio simplesmente não aparece.
+ * IDs de bloco do AdMob vêm do painel admin (GET /config/app), então dá para
+ * trocar sem novo build. Em desenvolvimento usamos sempre os IDs de teste do Google.
  */
-const UNIDADES = {
-  banner: Platform.select({ ios: '', android: '' }) ?? '',
-  intersticial: Platform.select({ ios: '', android: '' }) ?? '',
-};
+interface ConfigApp {
+  anuncios: { ativo: boolean; ios: { banner: string; intersticial: string }; android: { banner: string; intersticial: string } };
+}
 
-const bannerId = __DEV__ ? TestIds.BANNER : UNIDADES.banner;
-const intersticialId = __DEV__ ? TestIds.INTERSTITIAL : UNIDADES.intersticial;
+async function getConfigApp() {
+  const { data } = await apiClient.get<ConfigApp>('/config/app');
+  return data;
+}
+
+function useUnidades() {
+  const { pro, carregado } = usePlano();
+  const config = useQuery({ queryKey: ['config-app'], queryFn: getConfigApp, enabled: carregado && !pro, staleTime: 30 * 60 * 1000 });
+  const plataforma = Platform.OS === 'ios' ? 'ios' : 'android';
+  const anuncios = config.data?.anuncios;
+  const ligado = carregado && !pro && !!anuncios?.ativo;
+  return {
+    pro,
+    banner: ligado ? (__DEV__ ? TestIds.BANNER : anuncios![plataforma].banner) : '',
+    intersticial: ligado ? (__DEV__ ? TestIds.INTERSTITIAL : anuncios![plataforma].intersticial) : '',
+  };
+}
 
 // Só anúncios não personalizados: sem rastreamento entre apps, sem prompt de ATT.
 const REQUEST = { requestNonPersonalizedAdsOnly: true };
@@ -29,14 +45,14 @@ function iniciarAds() {
 
 /** Banner fixo acima da tab bar — só para o plano grátis. */
 export function BannerAnuncio({ bottom }: { bottom: number }) {
-  const { pro, carregado } = usePlano();
+  const { banner } = useUnidades();
   const [pronto, setPronto] = useState(false);
 
   useEffect(() => {
-    if (carregado && !pro && bannerId) iniciarAds().then(() => setPronto(true));
-  }, [carregado, pro]);
+    if (banner) iniciarAds().then(() => setPronto(true));
+  }, [banner]);
 
-  if (!carregado || pro || !bannerId || !pronto) return null;
+  if (!banner || !pronto) return null;
   return (
     <View
       style={{
@@ -52,15 +68,14 @@ export function BannerAnuncio({ bottom }: { bottom: number }) {
         borderTopColor: colors.borderSoft,
       }}
     >
-      <BannerAd unitId={bannerId} size={BannerAdSize.BANNER} requestOptions={REQUEST} />
+      <BannerAd unitId={banner} size={BannerAdSize.BANNER} requestOptions={REQUEST} />
     </View>
   );
 }
 
 /** Se o banner deve reservar espaço nas telas. */
 export function useMostraBanner() {
-  const { pro, carregado } = usePlano();
-  return carregado && !pro && !!bannerId;
+  return !!useUnidades().banner;
 }
 
 // Intersticial: no máximo um a cada 10 minutos, só depois de uma ação concluída.
@@ -68,30 +83,35 @@ const INTERVALO_MS = 10 * 60 * 1000;
 // Conta a partir da abertura do app: ninguém vê tela cheia nos primeiros minutos.
 let ultimoIntersticial = Date.now();
 let intersticial: InterstitialAd | null = null;
+let intersticialUnidade = '';
 let carregado = false;
 
-function prepararIntersticial() {
-  if (!intersticialId || intersticial) return;
-  intersticial = InterstitialAd.createForAdRequest(intersticialId, REQUEST);
-  intersticial.addAdEventListener(AdEventType.LOADED, () => {
+function prepararIntersticial(unidade: string) {
+  if (!unidade || intersticialUnidade === unidade) return;
+  intersticialUnidade = unidade;
+  carregado = false;
+  const ad = InterstitialAd.createForAdRequest(unidade, REQUEST);
+  intersticial = ad;
+  ad.addAdEventListener(AdEventType.LOADED, () => {
     carregado = true;
   });
-  intersticial.addAdEventListener(AdEventType.CLOSED, () => {
+  ad.addAdEventListener(AdEventType.CLOSED, () => {
     carregado = false;
-    intersticial?.load();
+    ad.load();
   });
-  intersticial.addAdEventListener(AdEventType.ERROR, () => {
+  ad.addAdEventListener(AdEventType.ERROR, () => {
     carregado = false;
   });
-  intersticial.load();
+  ad.load();
 }
 
 /** Pré-carrega o intersticial para usuários do plano grátis. */
 export function usePrepararIntersticial() {
-  const { pro, carregado: perfilCarregado } = usePlano();
+  const { intersticial: unidade } = useUnidades();
   useEffect(() => {
-    if (perfilCarregado && !pro) iniciarAds().then(prepararIntersticial);
-  }, [perfilCarregado, pro]);
+    if (unidade) iniciarAds().then(() => prepararIntersticial(unidade));
+    else intersticial = null;
+  }, [unidade]);
 }
 
 /** Mostra o intersticial se houver um carregado e já passou o intervalo mínimo. */
