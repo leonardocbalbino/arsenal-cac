@@ -91,7 +91,7 @@ export default function CarteirasScreen() {
         numLabel: 'Nº SÓCIO',
         num: filiacao.numeroSocio ?? '-',
         val: filiacao.dataValidade ? formatDataBr(filiacao.dataValidade) : '-',
-        issuer: filiacao.clube.cbte ? `CBTE ${filiacao.clube.cbte}` : 'Confederação Brasileira de Tiro Esportivo',
+        issuer: [filiacao.clube.nome, [filiacao.clube.cidade, filiacao.clube.uf].filter(Boolean).join(' / '), filiacao.clube.cbte ? `CBTE ${filiacao.clube.cbte}` : null].filter(Boolean).join(' · '),
       });
     }
     return lista;
