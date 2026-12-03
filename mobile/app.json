@@ -13,6 +13,7 @@
       "bundleIdentifier": "br.com.arsenalativo.app",
       "infoPlist": {
         "NSFaceIDUsageDescription": "Usamos autenticação biométrica para proteger seus dados de arsenal e documentos.",
+        "NSUserTrackingUsageDescription": "O Arsenal Ativo não rastreia você entre apps. Os anúncios do plano grátis não são personalizados.",
         "ITSAppUsesNonExemptEncryption": false
       }
     },
