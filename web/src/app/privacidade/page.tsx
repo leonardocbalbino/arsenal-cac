@@ -87,7 +87,7 @@ export default function PrivacidadePage() {
       <h2>6. Seus direitos e exclusão da conta</h2>
       <p>
         Você pode consultar e corrigir seus dados a qualquer momento no próprio app. Para <strong>excluir sua conta e todos os dados</strong>, abra o app
-        e vá em <strong>Configurações → Excluir conta</strong>. Também pode pedir acesso, correção, portabilidade ou exclusão pelo e-mail{' '}
+        e vá em <strong>Configurações → Excluir conta</strong>, ou use a página <a href="/exclusao">arsenalativo.com.br/exclusao</a>. Também pode pedir acesso, correção, portabilidade ou exclusão pelo e-mail{' '}
         <a href={`mailto:${EMAIL_SUPORTE}`}>{EMAIL_SUPORTE}</a>; respondemos em até 15 dias.
       </p>
 

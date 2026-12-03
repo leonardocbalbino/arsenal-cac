@@ -2,10 +2,14 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { UpdatePerfilDto } from './dto/update-perfil.dto';
 import { planoDe } from '../planos/planos.service';
+import { AsaasService } from '../planos/asaas.service';
 
 @Injectable()
 export class UsuariosService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly asaas: AsaasService,
+  ) {}
 
   async getPerfil(usuarioId: string) {
     const usuario = await this.prisma.usuario.findUnique({
@@ -91,6 +95,19 @@ export class UsuariosService {
   }
 
   async excluirConta(usuarioId: string) {
+    // Encerra a assinatura no Asaas antes de apagar, senão a cobrança continuaria.
+    const u = await this.prisma.usuario.findUnique({ where: { id: usuarioId }, select: { asaasSubscriptionId: true } });
+    if (u?.asaasSubscriptionId) await this.encerrarAssinatura(u.asaasSubscriptionId);
     await this.prisma.usuario.delete({ where: { id: usuarioId } });
+  }
+
+  /** Cancela no Asaas; se já estiver encerrada lá, segue. Se o Asaas falhar, a exclusão para (melhor do que cobrar quem saiu). */
+  private async encerrarAssinatura(id: string) {
+    try {
+      await this.asaas.cancelarAssinatura(id);
+    } catch (erro) {
+      const sub = await this.asaas.buscarAssinatura(id).catch(() => null);
+      if (!sub || (!sub.deleted && sub.status === 'ACTIVE')) throw erro;
+    }
   }
 }

@@ -20,6 +20,9 @@ export function LegalPage({ titulo, atualizadoEm, children }: { titulo: string; 
           <Link href="/privacidade" style={{ fontSize: 14, color: colors.textMuted }}>
             Privacidade
           </Link>
+          <Link href="/exclusao" style={{ fontSize: 14, color: colors.textMuted }}>
+            Excluir conta
+          </Link>
         </nav>
       </header>
       <main className="legal" style={{ maxWidth: 760, margin: '0 auto', padding: '48px 24px 80px', color: colors.text, fontSize: 15, lineHeight: 1.7 }}>
