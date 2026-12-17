@@ -22,6 +22,14 @@ apiClient.interceptors.response.use(
   (error) => {
     if (error.response?.status === 401) {
       useAuthStore.getState().signOut();
+    } else if (!error.response && error.code !== 'ERR_CANCELED') {
+      // Sem resposta (rede caiu, timeout, bloqueio): o servidor nunca fica sabendo.
+      import('@/lib/relatarErro').then(({ relatarErro }) =>
+        relatarErro(`Falha de rede: ${error.config?.method?.toUpperCase()} ${error.config?.url}`, {
+          nivel: 'AVISO',
+          detalhes: { codigo: error.code, mensagem: error.message, online: typeof navigator !== 'undefined' ? navigator.onLine : null },
+        }),
+      );
     }
     return Promise.reject(error);
   },

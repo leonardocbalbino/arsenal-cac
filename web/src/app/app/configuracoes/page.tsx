@@ -89,6 +89,28 @@ export default function ConfiguracoesPage() {
         <Button title="Salvar perfil" variant="secondary" onClick={handleSalvarPerfil} loading={salvarPerfil.isPending} />
       </Card>
 
+      <Card style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <span style={{ color: colors.text, fontWeight: 600, fontSize: 15 }}>Notificações</span>
+        {([
+          ['alertasEmail', 'Alertas de vencimento por e-mail', 'Aviso 90, 30, 15 e 7 dias antes de cada documento vencer.'],
+          ['receberMarketing', 'Novidades e ofertas', 'Dicas, novos recursos e promoções do Arsenal Ativo. Avisos da sua conta chegam sempre.'],
+        ] as const).map(([chave, titulo, descricao]) => (
+          <label key={chave} style={{ display: 'flex', gap: 12, alignItems: 'flex-start', cursor: 'pointer' }}>
+            <input
+              type="checkbox"
+              checked={perfil.data?.[chave] ?? true}
+              disabled={salvarPerfil.isPending}
+              onChange={(e) => salvarPerfil.mutate({ [chave]: e.target.checked })}
+              style={{ width: 18, height: 18, marginTop: 2, accentColor: colors.accent }}
+            />
+            <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+              <span style={{ fontSize: 14, color: colors.text }}>{titulo}</span>
+              <span style={{ fontSize: 12.5, color: colors.textMuted }}>{descricao}</span>
+            </span>
+          </label>
+        ))}
+      </Card>
+
       <Card style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         <span style={{ color: colors.text, fontWeight: 600, fontSize: 15 }}>Exportações</span>
         {pro ? (

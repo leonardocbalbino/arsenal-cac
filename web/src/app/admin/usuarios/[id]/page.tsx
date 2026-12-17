@@ -204,7 +204,7 @@ export default function AdminUsuarioPage() {
   const usuario = useQuery({ queryKey: ['admin-usuario', id], queryFn: () => getAdminUsuario(id), enabled: !!id });
 
   const voltar = (
-    <Link href="/admin" style={{ color: colors.accentText, fontSize: 13.5, fontWeight: 600, textDecoration: 'none' }}>
+    <Link href="/admin?aba=usuarios" style={{ color: colors.accentText, fontSize: 13.5, fontWeight: 600, textDecoration: 'none' }}>
       ← Painel admin
     </Link>
   );
@@ -239,6 +239,9 @@ export default function AdminUsuarioPage() {
           <h1 style={{ fontSize: 26, fontWeight: 600, color: colors.text, letterSpacing: '-0.025em', margin: 0 }}>{u.nome}</h1>
           <Badge text={u.origemPro ? ROTULO_ORIGEM[u.origemPro].toUpperCase() : 'GRÁTIS'} tone={u.origemPro ? 'accent' : 'neutral'} />
         </div>
+        <Link href={`/admin?aba=logs&usuario=${u.id}`} style={{ color: colors.accentText, fontSize: 13, fontWeight: 600, textDecoration: 'none' }}>
+          Ver logs deste usuário →
+        </Link>
         <span style={{ fontSize: 14, color: colors.textMuted }}>
           {u.email} · cadastro em {data(u.criadoEm)} · último acesso {dataHora(u.ultimoAcessoEm)}
           {u.ultimaPlataforma ? ` (${ROTULO_PLATAFORMA[u.ultimaPlataforma] ?? u.ultimaPlataforma})` : ''}

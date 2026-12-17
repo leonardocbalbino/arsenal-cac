@@ -15,6 +15,8 @@ import { AlertasModule } from './alertas/alertas.module';
 import { RelatoriosModule } from './relatorios/relatorios.module';
 import { AdminModule } from './admin/admin.module';
 import { PlanosModule } from './planos/planos.module';
+import { LogsModule } from './logs/logs.module';
+import { ComunicacaoModule } from './comunicacao/comunicacao.module';
 
 @Module({
   imports: [
@@ -26,6 +28,8 @@ import { PlanosModule } from './planos/planos.module';
     }),
     PrismaModule,
     PlanosModule,
+    LogsModule,
+    ComunicacaoModule,
     AuthModule,
     UsuariosModule,
     ArmasModule,

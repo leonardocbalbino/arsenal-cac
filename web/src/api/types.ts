@@ -26,6 +26,8 @@ export interface Usuario {
   proAte?: string | null;
   dataNascimento?: string | null;
   origemPro?: 'ADMIN' | 'ASSINATURA' | 'CORTESIA' | null;
+  receberMarketing?: boolean;
+  alertasEmail?: boolean;
 }
 
 export type Plano = 'PRO' | 'GRATIS';

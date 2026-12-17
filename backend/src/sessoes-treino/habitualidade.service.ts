@@ -91,34 +91,41 @@ export class HabitualidadeService {
     };
   }
 
-  /** Situação de todos os usuários com arma ativa (painel admin). */
-  async resumoGeral() {
+  /** Período, meta e sessões no período de cada usuário (em lote). */
+  async statusEmLote(ids: string[]) {
     const regra = await this.regra();
-    const comArma = await this.prisma.arma.groupBy({ by: ['usuarioId'], where: { ativa: true } });
-    const ids = comArma.map((g) => g.usuarioId);
-    if (!ids.length) return { regra, regraDescricao: descreverRegra(regra), avaliados: 0, emDia: 0, atrasados: 0, semBase: 0 };
-
+    const mapa = new Map<string, { periodo: ReturnType<typeof calcularPeriodo>; minimo: number; sessoes: number }>();
+    if (!ids.length) return { regra, mapa };
     const [ancoras, usuarios] = await Promise.all([
       this.ancoras(ids),
       this.prisma.usuario.findMany({ where: { id: { in: ids } }, select: { id: true, metaHabitualidade: true } }),
     ]);
-    const periodos = new Map(ids.map((id) => [id, calcularPeriodo(regra, ancoras.get(id) ?? {})]));
-    const maisAntigo = new Date(Math.min(...[...periodos.values()].map((p) => p.inicio.getTime())));
+    for (const u of usuarios) {
+      mapa.set(u.id, { periodo: calcularPeriodo(regra, ancoras.get(u.id) ?? {}), minimo: metaHabitualidade(u, regra), sessoes: 0 });
+    }
+    if (!mapa.size) return { regra, mapa };
+    const maisAntigo = new Date(Math.min(...[...mapa.values()].map((v) => v.periodo.inicio.getTime())));
     const sessoes = await this.prisma.sessaoTreino.findMany({
-      where: { usuarioId: { in: ids }, data: { gte: maisAntigo } },
+      where: { usuarioId: { in: [...mapa.keys()] }, data: { gte: maisAntigo } },
       select: { usuarioId: true, data: true },
     });
-    const contagem = new Map<string, number>();
     for (const s of sessoes) {
-      const p = periodos.get(s.usuarioId);
-      if (p && s.data >= p.inicio && s.data < p.fim) contagem.set(s.usuarioId, (contagem.get(s.usuarioId) ?? 0) + 1);
+      const v = mapa.get(s.usuarioId);
+      if (v && s.data >= v.periodo.inicio && s.data < v.periodo.fim) v.sessoes++;
     }
+    return { regra, mapa };
+  }
+
+  /** Situação de todos os usuários com arma ativa (painel admin). */
+  async resumoGeral() {
+    const comArma = await this.prisma.arma.groupBy({ by: ['usuarioId'], where: { ativa: true } });
+    const { regra, mapa } = await this.statusEmLote(comArma.map((g) => g.usuarioId));
     let emDia = 0;
     let semBase = 0;
-    for (const u of usuarios) {
-      if ((contagem.get(u.id) ?? 0) >= metaHabitualidade(u, regra)) emDia++;
-      if (periodos.get(u.id)?.faltaDado) semBase++;
+    for (const v of mapa.values()) {
+      if (v.sessoes >= v.minimo) emDia++;
+      if (v.periodo.faltaDado) semBase++;
     }
-    return { regra, regraDescricao: descreverRegra(regra), avaliados: usuarios.length, emDia, atrasados: usuarios.length - emDia, semBase };
+    return { regra, regraDescricao: descreverRegra(regra), avaliados: mapa.size, emDia, atrasados: mapa.size - emDia, semBase };
   }
 }

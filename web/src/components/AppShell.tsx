@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { getPerfil } from '@/api/auth';
+import { contarNaoLidas } from '@/api/notificacoes';
 import { colors, fonts } from '@/lib/theme';
 import { BarraTopo, Lockup, Sk } from '@/components/brand';
 import { useAuthStore } from '@/store/authStore';
@@ -17,6 +18,7 @@ const NAV = [
   { href: '/app/documentos', label: 'Documentos', match: (p: string) => p.startsWith('/app/documentos') },
   { href: '/app/vencimentos', label: 'Vencimentos', match: (p: string) => p.startsWith('/app/vencimentos') },
   { href: '/app/clubes', label: 'Clubes', match: (p: string) => p.startsWith('/app/clubes') },
+  { href: '/app/avisos', label: 'Avisos', match: (p: string) => p.startsWith('/app/avisos') },
   { href: '/app/plano', label: 'Plano Pro', match: (p: string) => p.startsWith('/app/plano') },
   { href: '/app/carteiras', label: 'Carteiras', match: (p: string) => p.startsWith('/app/carteiras') },
 ];
@@ -32,6 +34,7 @@ export function AppShell({ children }: PropsWithChildren) {
   const router = useRouter();
   const signOut = useAuthStore((s) => s.signOut);
   const perfil = useQuery({ queryKey: ['perfil'], queryFn: getPerfil });
+  const naoLidas = useQuery({ queryKey: ['notificacoes-nao-lidas'], queryFn: contarNaoLidas, refetchInterval: 120_000, enabled: !!perfil.data });
 
   return (
     <div style={{ minHeight: '100vh', display: 'flex', backgroundColor: colors.bg }}>
@@ -65,9 +68,20 @@ export function AppShell({ children }: PropsWithChildren) {
                   fontWeight: 500,
                   color: active ? colors.text : colors.tabInactive,
                   backgroundColor: active ? colors.surfaceRaised : 'transparent',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
                 }}
               >
                 {item.label}
+                {item.href === '/app/avisos' && (naoLidas.data ?? 0) > 0 && (
+                  <span
+                    aria-label={`${naoLidas.data} não lidos`}
+                    style={{ minWidth: 20, height: 20, padding: '0 6px', borderRadius: 10, backgroundColor: colors.accent, color: colors.onAccent, fontSize: 11, fontWeight: 700, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
+                  >
+                    {naoLidas.data! > 99 ? '99+' : naoLidas.data}
+                  </span>
+                )}
               </Link>
             );
           })}

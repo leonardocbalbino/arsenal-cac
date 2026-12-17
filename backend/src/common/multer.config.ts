@@ -28,8 +28,10 @@ export const uploadStorage = diskStorage({
   },
 });
 
-export function fileFilter(_req: unknown, file: Express.Multer.File, callback: (error: Error | null, accept: boolean) => void) {
+export function fileFilter(req: unknown, file: Express.Multer.File, callback: (error: Error | null, accept: boolean) => void) {
   if (!extensaoPermitida(file)) {
+    // Vai para o painel de logs junto com o erro.
+    (req as { arquivoRecusado?: unknown }).arquivoRecusado = { nome: file.originalname, tipo: file.mimetype };
     const heic = /heic|heif/i.test(`${file.mimetype} ${file.originalname}`);
     callback(
       new BadRequestException(

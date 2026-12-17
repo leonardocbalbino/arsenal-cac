@@ -8,6 +8,9 @@ import { StatTile, BarList, WeeklyBars } from '@/components/admin/Stats';
 import { getAdminStats, getAdminUsuarios } from '@/api/admin';
 import { ConfiguracoesSistema } from '@/components/admin/Configuracoes';
 import { RegraHabitualidadeCard } from '@/components/admin/Habitualidade';
+import { EmailConfigCard } from '@/components/admin/EmailConfig';
+import { MensagensAdmin } from '@/components/admin/Mensagens';
+import { LogsAdmin } from '@/components/admin/Logs';
 import { rotuloTipo } from '@/lib/format';
 import { colors, fonts } from '@/lib/theme';
 import type { FiltroPlano, OrigemPro, TipoDocumento } from '@/api/types';
@@ -220,17 +223,10 @@ function botaoPagina(desabilitado: boolean): React.CSSProperties {
   };
 }
 
-export default function AdminPage() {
+function VisaoGeral() {
   const stats = useQuery({ queryKey: ['admin-stats'], queryFn: getAdminStats, refetchInterval: 60_000 });
 
-  if (stats.isLoading || !stats.data) {
-    return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-        <ScreenTitle>Painel admin</ScreenTitle>
-        <LoadingState />
-      </div>
-    );
-  }
+  if (stats.isLoading || !stats.data) return <LoadingState />;
 
   const d = stats.data;
   const retencao = d.totalUsuarios > 0 ? Math.round((d.ativos30Dias / d.totalUsuarios) * 100) : 0;
@@ -240,7 +236,6 @@ export default function AdminPage() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 26 }}>
-      <ScreenTitle>Painel admin</ScreenTitle>
 
       <Secao titulo="Usuários">
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
@@ -335,18 +330,85 @@ export default function AdminPage() {
         <BarList title="Calibres mais comuns" items={d.armasPorCalibre.map((item) => ({ label: item.calibre, value: item.total }))} />
       </div>
 
-      <Secao titulo="Configurações do sistema">
-        <ConfiguracoesSistema />
-        <RegraHabitualidadeCard />
-      </Secao>
-
-      <Secao titulo="Usuários cadastrados">
-        <TabelaUsuarios />
-      </Secao>
 
       <span style={{ fontFamily: fonts.mono, fontSize: 11, color: colors.textMuted }}>
         Atualizado às {new Date(d.geradoEm).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} · recarrega a cada minuto. &quot;Ativo&quot; conta a partir desta versão (último acesso ainda não era registrado antes).
       </span>
+    </div>
+  );
+}
+
+const ABAS = [
+  { id: 'geral', rotulo: 'Visão geral' },
+  { id: 'usuarios', rotulo: 'Usuários' },
+  { id: 'mensagens', rotulo: 'Mensagens' },
+  { id: 'logs', rotulo: 'Logs' },
+  { id: 'config', rotulo: 'Configurações' },
+] as const;
+type Aba = (typeof ABAS)[number]['id'];
+
+export default function AdminPage() {
+  const [aba, setAba] = useState<Aba>('geral');
+
+  // A aba fica na URL (?aba=logs) para dar para voltar e compartilhar o link.
+  useEffect(() => {
+    const inicial = new URLSearchParams(window.location.search).get('aba');
+    if (ABAS.some((a) => a.id === inicial)) setAba(inicial as Aba);
+  }, []);
+
+  function trocar(nova: Aba) {
+    setAba(nova);
+    const url = new URL(window.location.href);
+    url.searchParams.set('aba', nova);
+    window.history.replaceState(null, '', url.toString());
+  }
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+      <ScreenTitle>Painel admin</ScreenTitle>
+      <div role="tablist" aria-label="Seções do painel" style={{ display: 'flex', gap: 4, borderBottom: `1px solid ${colors.borderSoft}`, overflowX: 'auto' }}>
+        {ABAS.map((a) => {
+          const ativa = aba === a.id;
+          return (
+            <button
+              key={a.id}
+              role="tab"
+              type="button"
+              aria-selected={ativa}
+              onClick={() => trocar(a.id)}
+              style={{
+                padding: '10px 14px',
+                background: 'none',
+                border: 'none',
+                borderBottom: `2px solid ${ativa ? colors.accentText : 'transparent'}`,
+                marginBottom: -1,
+                color: ativa ? colors.text : colors.textMuted,
+                fontSize: 14,
+                fontWeight: ativa ? 600 : 500,
+                cursor: 'pointer',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              {a.rotulo}
+            </button>
+          );
+        })}
+      </div>
+      <div role="tabpanel">
+        {aba === 'geral' && <VisaoGeral />}
+        {aba === 'usuarios' && <TabelaUsuarios />}
+        {aba === 'mensagens' && <MensagensAdmin />}
+        {aba === 'logs' && <LogsAdmin />}
+        {aba === 'config' && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <ConfiguracoesSistema />
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 14, alignItems: 'start' }}>
+              <EmailConfigCard />
+              <RegraHabitualidadeCard />
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

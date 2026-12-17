@@ -17,6 +17,12 @@ export const CHAVES = {
   'habitualidade.periodoMeses': { secreta: false },
   'habitualidade.base': { secreta: false }, // ver BASES em habitualidade.config
   'habitualidade.dataFixa': { secreta: false }, // AAAA-MM-DD
+  'email.host': { secreta: false },
+  'email.porta': { secreta: false },
+  'email.usuario': { secreta: false },
+  'email.senha': { secreta: true },
+  'email.remetente': { secreta: false }, // "Arsenal Ativo <contato@arsenalativo.com.br>"
+  'expo.accessToken': { secreta: true }, // opcional: só se o "push security" estiver ligado no Expo
 } as const;
 export type Chave = keyof typeof CHAVES;
 
@@ -119,6 +125,15 @@ export class ConfiguracoesService {
         intersticialAndroid: v.get('admob.intersticialAndroid') ?? '',
       },
       habitualidade: await this.regraHabitualidade(),
+      email: {
+        host: v.get('email.host') ?? '',
+        porta: v.get('email.porta') ?? '587',
+        usuario: v.get('email.usuario') ?? '',
+        senha: mascara(v.get('email.senha')),
+        remetente: v.get('email.remetente') ?? '',
+        configurado: !!(v.get('email.host') && v.get('email.remetente')),
+      },
+      push: { accessToken: mascara(v.get('expo.accessToken')) },
     };
   }
 

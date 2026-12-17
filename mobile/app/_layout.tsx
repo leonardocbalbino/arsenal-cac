@@ -23,6 +23,9 @@ import { LockGate } from '@/components/LockGate';
 import { Toast } from '@/components/Toast';
 import { TrainingSessionSheet } from '@/components/TrainingSessionSheet';
 import { TelaAbertura } from '@/components/brand';
+import { instalarRelatorioDeErros } from '@/lib/relatarErro';
+
+instalarRelatorioDeErros();
 
 function useProtectedRoute() {
   const { accessToken, hydrated } = useAuthStore();

@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { Platform } from 'react-native';
+import Constants from 'expo-constants';
 import { useAuthStore } from '@/store/authStore';
 
 // Ajuste EXPO_PUBLIC_API_URL no .env: use 10.0.2.2 no emulador Android,
@@ -17,6 +18,7 @@ apiClient.interceptors.request.use((config) => {
   }
   // usado pelo painel admin pra métrica de plataforma (ios/android/web)
   config.headers['X-Client-Platform'] = Platform.OS;
+  config.headers['X-App-Version'] = Constants.expoConfig?.version ?? '';
   return config;
 });
 
@@ -25,6 +27,14 @@ apiClient.interceptors.response.use(
   (error) => {
     if (error.response?.status === 401) {
       useAuthStore.getState().signOut();
+    } else if (!error.response && error.code !== 'ERR_CANCELED') {
+      // Sem resposta (sem internet, timeout, upload interrompido): o servidor nunca fica sabendo.
+      import('@/lib/relatarErro').then(({ relatarErro }) =>
+        relatarErro(`Falha de rede: ${error.config?.method?.toUpperCase()} ${error.config?.url}`, {
+          nivel: 'AVISO',
+          detalhes: { codigo: error.code, mensagem: error.message },
+        }),
+      );
     }
     return Promise.reject(error);
   },

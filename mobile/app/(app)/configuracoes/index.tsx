@@ -13,6 +13,7 @@ import { META_HABITUALIDADE_PADRAO } from '@/constants/habitualidade';
 import { obterStatusHabitualidade } from '@/api/sessoesTreino';
 import { avisarRecursoPro } from '@/lib/plano';
 import { formatDataBr } from '@/lib/format';
+import { desregistrarPush } from '@/notifications/push';
 
 export default function ConfiguracoesScreen() {
   const router = useRouter();
@@ -84,7 +85,8 @@ export default function ConfiguracoesScreen() {
       {
         text: 'Sair',
         style: 'destructive',
-        onPress: () => {
+        onPress: async () => {
+          await desregistrarPush();
           signOut();
           router.replace('/(auth)/login');
         },
@@ -138,6 +140,28 @@ export default function ConfiguracoesScreen() {
             </View>
             <Button title="Salvar perfil" variant="secondary" onPress={handleSalvarPerfil} loading={salvarPerfil.isPending} />
           </View>
+        </Card>
+
+        <Card style={{ gap: 14 }}>
+          <Text style={{ color: colors.text, fontFamily: fonts.sansSemiBold, fontSize: 15 }}>Notificações</Text>
+          {([
+            ['alertasEmail', 'Alertas de vencimento por e-mail', 'Aviso 90, 30, 15 e 7 dias antes de cada documento vencer.'],
+            ['receberMarketing', 'Novidades e ofertas', 'Dicas, novos recursos e promoções. Avisos da sua conta chegam sempre.'],
+          ] as const).map(([chave, titulo, descricao]) => (
+            <View key={chave} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text style={{ color: colors.text, fontFamily: fonts.sans, fontSize: 14 }}>{titulo}</Text>
+                <Text style={{ color: colors.textMuted, fontFamily: fonts.sans, fontSize: 12.5 }}>{descricao}</Text>
+              </View>
+              <Switch
+                value={perfil.data?.[chave] ?? true}
+                disabled={salvarPerfil.isPending}
+                onValueChange={(v) => salvarPerfil.mutate({ [chave]: v })}
+                trackColor={{ true: colors.accent }}
+                accessibilityLabel={titulo}
+              />
+            </View>
+          ))}
         </Card>
 
         <Card style={{ gap: 6 }}>

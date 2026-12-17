@@ -25,6 +25,8 @@ export class UsuariosService {
         role: true,
         metaHabitualidade: true,
         dataNascimento: true,
+        receberMarketing: true,
+        alertasEmail: true,
         criadoEm: true,
         proAte: true,
         cortesiaAte: true,
@@ -56,6 +58,8 @@ export class UsuariosService {
         role: true,
         metaHabitualidade: true,
         dataNascimento: true,
+        receberMarketing: true,
+        alertasEmail: true,
       },
     });
   }

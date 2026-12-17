@@ -1,4 +1,4 @@
-import { IsDateString, IsEnum, IsInt, IsOptional, IsString, Min, ValidateIf } from 'class-validator';
+import { IsBoolean, IsDateString, IsEnum, IsInt, IsOptional, IsString, Min, ValidateIf } from 'class-validator';
 import { Type } from 'class-transformer';
 import { CategoriaCac } from '@prisma/client';
 
@@ -33,4 +33,7 @@ export class UpdatePerfilDto {
   @ValidateIf((_, v) => v !== null && v !== undefined && v !== '')
   @IsDateString()
   dataNascimento?: string | null;
+
+  @IsOptional() @IsBoolean() receberMarketing?: boolean;
+  @IsOptional() @IsBoolean() alertasEmail?: boolean;
 }

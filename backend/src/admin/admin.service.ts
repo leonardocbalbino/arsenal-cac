@@ -10,7 +10,7 @@ export const CORTESIA_SEM_PRAZO = new Date(Date.UTC(2099, 11, 31));
 
 export type FiltroPlano = 'ASSINATURA' | 'CORTESIA' | 'GRATIS' | 'ADMIN';
 
-function wherePlano(plano: FiltroPlano | undefined, agora: Date): Prisma.UsuarioWhereInput {
+export function wherePlano(plano: FiltroPlano | undefined, agora: Date): Prisma.UsuarioWhereInput {
   switch (plano) {
     case 'ASSINATURA':
       return { role: 'USER', proAte: { gt: agora } };

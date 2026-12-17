@@ -13,6 +13,7 @@ import {
   ls,
   toneOf,
 } from '@/components/ui';
+import Svg, { Path } from 'react-native-svg';
 import { Icon } from '@/components/icons';
 import { PrimeirosPassos } from '@/components/PrimeirosPassos';
 import { MarcaTopo, Sk, SkLista } from '@/components/brand';
@@ -23,6 +24,8 @@ import { saldoPorCalibre } from '@/api/municao';
 import { colors, fonts } from '@/constants/theme';
 import { diasRestantes, formatContagem, formatFimPeriodo, metaVencimento, rotuloPeriodoHabitualidade, tituloVencimento } from '@/lib/format';
 import { reagendarAlertasDocumentos, solicitarPermissaoNotificacoes } from '@/notifications/scheduleAlerts';
+import { registrarPush } from '@/notifications/push';
+import { contarNaoLidas } from '@/api/notificacoes';
 import { useAlertasStore, useTrainingSheetStore } from '@/store/uiStore';
 
 function iniciais(nome?: string) {
@@ -42,10 +45,13 @@ export default function DashboardScreen() {
   const habitualidade = useQuery({ queryKey: ['habitualidade'], queryFn: obterStatusHabitualidade });
   const vencimentos = useQuery({ queryKey: ['vencimentos', 90], queryFn: () => listarVencimentos(90) });
   const municao = useQuery({ queryKey: ['municao-saldo'], queryFn: saldoPorCalibre });
+  const naoLidas = useQuery({ queryKey: ['notificacoes-nao-lidas'], queryFn: contarNaoLidas, refetchInterval: 120_000 });
 
   useEffect(() => {
     loadAlertas();
-    solicitarPermissaoNotificacoes();
+    solicitarPermissaoNotificacoes().then((ok) => {
+      if (ok) registrarPush();
+    });
   }, [loadAlertas]);
 
   useEffect(() => {
@@ -63,6 +69,7 @@ export default function DashboardScreen() {
     habitualidade.refetch();
     vencimentos.refetch();
     municao.refetch();
+    naoLidas.refetch();
   }
 
   const hab = habitualidade.data;
@@ -91,9 +98,26 @@ export default function DashboardScreen() {
             </View>
           )}
           {perfil.data ? (
-            <Pressable onPress={() => router.push('/(app)/configuracoes')} style={styles.avatar} accessibilityLabel="Configurações">
-              <Text style={{ fontFamily: fonts.mono, fontSize: 13, color: 'rgba(236,239,236,.7)' }}>{iniciais(perfil.data.nome)}</Text>
-            </Pressable>
+            <View style={{ flexDirection: 'row', gap: 10 }}>
+              <Pressable
+                onPress={() => router.push('/(app)/avisos')}
+                style={styles.avatar}
+                accessibilityLabel={(naoLidas.data ?? 0) > 0 ? `Avisos, ${naoLidas.data} não lidos` : 'Avisos'}
+              >
+                <Svg width={19} height={19} viewBox="0 0 24 24" fill="none" stroke="rgba(236,239,236,.75)" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+                  <Path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+                  <Path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+                </Svg>
+                {(naoLidas.data ?? 0) > 0 && (
+                  <View style={{ position: 'absolute', top: -4, right: -4, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' }}>
+                    <Text style={{ color: colors.onAccent, fontSize: 10.5, fontFamily: fonts.sansSemiBold }}>{naoLidas.data! > 99 ? '99+' : naoLidas.data}</Text>
+                  </View>
+                )}
+              </Pressable>
+              <Pressable onPress={() => router.push('/(app)/configuracoes')} style={styles.avatar} accessibilityLabel="Configurações">
+                <Text style={{ fontFamily: fonts.mono, fontSize: 13, color: 'rgba(236,239,236,.7)' }}>{iniciais(perfil.data.nome)}</Text>
+              </Pressable>
+            </View>
           ) : (
             <Sk w={40} h={40} r={12} />
           )}
