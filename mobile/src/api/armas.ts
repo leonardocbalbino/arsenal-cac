@@ -1,4 +1,5 @@
 import { apiClient } from './client';
+import { arquivoParaUpload } from './arquivo';
 import { Arma, CategoriaArma } from './types';
 
 export interface ArmaInput {
@@ -23,8 +24,7 @@ function toFormData(input: Partial<ArmaInput>) {
   if (input.crafNumero) form.append('crafNumero', input.crafNumero);
   if (input.crafValidade) form.append('crafValidade', input.crafValidade);
   if (input.foto) {
-    // @ts-expect-error React Native FormData aceita este formato de arquivo
-    form.append('foto', { uri: input.foto.uri, name: input.foto.name, type: input.foto.type });
+    form.append('foto', arquivoParaUpload(input.foto));
   }
   return form;
 }

@@ -5,18 +5,40 @@ import { BadRequestException } from '@nestjs/common';
 
 const ALLOWED_EXT = ['.png', '.jpg', '.jpeg', '.pdf', '.webp'];
 
+/** Android às vezes entrega o arquivo sem extensão no nome ("CR digital"): o tipo MIME resolve. */
+const EXT_POR_MIME: Record<string, string> = {
+  'application/pdf': '.pdf',
+  'image/jpeg': '.jpg',
+  'image/jpg': '.jpg',
+  'image/pjpeg': '.jpg',
+  'image/png': '.png',
+  'image/webp': '.webp',
+};
+
+export function extensaoPermitida(file: Pick<Express.Multer.File, 'originalname' | 'mimetype'>): string | null {
+  const ext = extname(file.originalname ?? '').toLowerCase();
+  if (ALLOWED_EXT.includes(ext)) return ext;
+  return EXT_POR_MIME[(file.mimetype ?? '').toLowerCase()] ?? null;
+}
+
 export const uploadStorage = diskStorage({
   destination: process.env.UPLOADS_DIR ?? './uploads',
   filename: (_req, file, callback) => {
-    const ext = extname(file.originalname).toLowerCase();
-    callback(null, `${randomUUID()}${ext}`);
+    callback(null, `${randomUUID()}${extensaoPermitida(file) ?? ''}`);
   },
 });
 
 export function fileFilter(_req: unknown, file: Express.Multer.File, callback: (error: Error | null, accept: boolean) => void) {
-  const ext = extname(file.originalname).toLowerCase();
-  if (!ALLOWED_EXT.includes(ext)) {
-    callback(new BadRequestException('Tipo de arquivo não permitido'), false);
+  if (!extensaoPermitida(file)) {
+    const heic = /heic|heif/i.test(`${file.mimetype} ${file.originalname}`);
+    callback(
+      new BadRequestException(
+        heic
+          ? 'Fotos no formato HEIC não são aceitas. Envie em JPG ou PDF (no iPhone: Ajustes > Câmera > Formatos > Mais Compatível).'
+          : `Formato não aceito (${file.mimetype || 'desconhecido'}). Envie PDF, JPG, PNG ou WEBP.`,
+      ),
+      false,
+    );
     return;
   }
   callback(null, true);

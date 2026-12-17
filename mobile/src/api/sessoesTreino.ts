@@ -1,4 +1,5 @@
 import { apiClient } from './client';
+import { arquivoParaUpload } from './arquivo';
 import { SessaoTreino, StatusHabitualidade } from './types';
 
 export interface SessaoTreinoInput {
@@ -28,8 +29,7 @@ export async function criarSessaoTreino(input: SessaoTreinoInput) {
   if (input.municaoGastaQtd !== undefined) form.append('municaoGastaQtd', String(input.municaoGastaQtd));
   if (input.observacoes) form.append('observacoes', input.observacoes);
   if (input.comprovante) {
-    // @ts-expect-error React Native FormData aceita este formato de arquivo
-    form.append('comprovante', { uri: input.comprovante.uri, name: input.comprovante.name, type: input.comprovante.type });
+    form.append('comprovante', arquivoParaUpload(input.comprovante));
   }
   const { data } = await apiClient.post<SessaoTreino>('/sessoes-treino', form, {
     headers: { 'Content-Type': 'multipart/form-data' },

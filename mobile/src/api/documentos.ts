@@ -1,4 +1,5 @@
 import { apiClient } from './client';
+import { arquivoParaUpload } from './arquivo';
 import { Documento, EntidadeAlvo, TipoDocumento } from './types';
 
 export interface DocumentoInput {
@@ -24,8 +25,7 @@ function toFormData(input: DocumentoInput) {
   if (input.dataValidade) form.append('dataValidade', input.dataValidade);
   if (input.observacoes) form.append('observacoes', input.observacoes);
   if (input.arquivo) {
-    // @ts-expect-error React Native FormData aceita este formato de arquivo
-    form.append('arquivo', { uri: input.arquivo.uri, name: input.arquivo.name, type: input.arquivo.type });
+    form.append('arquivo', arquivoParaUpload(input.arquivo));
   }
   return form;
 }
