@@ -1,11 +1,14 @@
 import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateSessaoTreinoDto } from './dto/create-sessao-treino.dto';
-import { inicioAnoAtual, metaHabitualidade } from './habitualidade.config';
+import { HabitualidadeService } from './habitualidade.service';
 
 @Injectable()
 export class SessoesTreinoService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly habitualidade: HabitualidadeService,
+  ) {}
 
   async findAll(usuarioId: string) {
     return this.prisma.sessaoTreino.findMany({
@@ -72,34 +75,7 @@ export class SessoesTreinoService {
     return { ok: true };
   }
 
-  async statusHabitualidade(usuarioId: string) {
-    const usuario = await this.prisma.usuario.findUnique({ where: { id: usuarioId } });
-    if (!usuario) throw new NotFoundException('Usuário não encontrado');
-
-    const categoria = usuario.categoriaCac ?? 'ATIRADOR';
-    const minimoSessoes = metaHabitualidade(usuario);
-    const inicioPeriodo = inicioAnoAtual();
-
-    const sessoesNoPeriodo = await this.prisma.sessaoTreino.count({
-      where: { usuarioId, data: { gte: inicioPeriodo } },
-    });
-
-    const emDia = sessoesNoPeriodo >= minimoSessoes;
-
-    const ultimaSessao = await this.prisma.sessaoTreino.findFirst({
-      where: { usuarioId },
-      orderBy: { data: 'desc' },
-    });
-
-    return {
-      categoria,
-      periodoMeses: 12,
-      minimoSessoesExigido: minimoSessoes,
-      sessoesNoPeriodo,
-      emDia,
-      faltam: Math.max(0, minimoSessoes - sessoesNoPeriodo),
-      inicioPeriodo,
-      ultimaSessaoEm: ultimaSessao?.data ?? null,
-    };
+  statusHabitualidade(usuarioId: string) {
+    return this.habitualidade.status(usuarioId);
   }
 }

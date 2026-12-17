@@ -3,13 +3,14 @@ import { Alert, Linking, ScrollView, Switch, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import * as LocalAuthentication from 'expo-local-authentication';
-import { BackLink, Button, Card, Field, ls } from '@/components/ui';
+import { BackLink, Button, Card, DateField, Field, ls } from '@/components/ui';
 import { excluirConta, getPerfil, updatePerfil } from '@/api/auth';
 import { useAuthStore } from '@/store/authStore';
 import { useLockStore } from '@/store/lockStore';
 import { baixarDossie } from '@/api/relatorios';
 import { colors, fonts } from '@/constants/theme';
 import { META_HABITUALIDADE_PADRAO } from '@/constants/habitualidade';
+import { obterStatusHabitualidade } from '@/api/sessoesTreino';
 import { avisarRecursoPro } from '@/lib/plano';
 import { formatDataBr } from '@/lib/format';
 
@@ -23,16 +24,24 @@ export default function ConfiguracoesScreen() {
   const pro = perfil.data?.plano === 'PRO';
   const [crNumero, setCrNumero] = useState('');
   const [metaHabitualidade, setMetaHabitualidade] = useState('');
+  const [dataNascimento, setDataNascimento] = useState('');
+  const habitualidade = useQuery({ queryKey: ['habitualidade'], queryFn: obterStatusHabitualidade });
+  const minimoPadrao = habitualidade.data?.minimoPadrao ?? META_HABITUALIDADE_PADRAO;
+  const porPeriodo = habitualidade.data && habitualidade.data.periodoMeses !== 12 ? `a cada ${habitualidade.data.periodoMeses} meses` : 'por ano';
 
   useEffect(() => {
     if (!perfil.data) return;
     setCrNumero(perfil.data.crNumero ?? '');
     setMetaHabitualidade(perfil.data.metaHabitualidade != null ? String(perfil.data.metaHabitualidade) : '');
+    setDataNascimento(perfil.data.dataNascimento ? perfil.data.dataNascimento.slice(0, 10) : '');
   }, [perfil.data]);
 
   const salvarPerfil = useMutation({
     mutationFn: updatePerfil,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['perfil'] }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['perfil'] });
+      queryClient.invalidateQueries({ queryKey: ['habitualidade'] });
+    },
   });
 
   function handleSalvarPerfil() {
@@ -40,6 +49,7 @@ export default function ConfiguracoesScreen() {
     salvarPerfil.mutate({
       crNumero,
       metaHabitualidade: metaTrimmed ? Number(metaTrimmed) : null,
+      dataNascimento: dataNascimento || null,
     });
   }
 
@@ -109,15 +119,21 @@ export default function ConfiguracoesScreen() {
             <Field label="Número do CR" value={crNumero} onChangeText={setCrNumero} placeholder="Atualizar número do CR" />
             <View>
               <Field
-                label="Meta de habitualidade (sessões/ano)"
+                label={`Meta de habitualidade (sessões ${porPeriodo})`}
                 value={metaHabitualidade}
                 onChangeText={setMetaHabitualidade}
-                placeholder={`Padrão: mínimo legal (${META_HABITUALIDADE_PADRAO})`}
+                placeholder={`Padrão: mínimo legal (${minimoPadrao})`}
                 keyboardType="number-pad"
               />
               <Text style={{ color: colors.textFaint, fontFamily: fonts.sans, fontSize: 12 }}>
-                Deixe em branco para usar o mínimo legal vigente ({META_HABITUALIDADE_PADRAO} sessões/ano). Cadastre sua própria
+                Deixe em branco para usar o mínimo legal vigente ({minimoPadrao} sessões {porPeriodo}). Cadastre sua própria
                 meta se a exigência aplicável a você for diferente.
+              </Text>
+            </View>
+            <View>
+              <DateField label="Data de nascimento (opcional)" value={dataNascimento} onChange={setDataNascimento} />
+              <Text style={{ color: colors.textFaint, fontFamily: fonts.sans, fontSize: 12, marginTop: -8 }}>
+                Usada só para contar a habitualidade quando a norma conta o período a partir do aniversário.
               </Text>
             </View>
             <Button title="Salvar perfil" variant="secondary" onPress={handleSalvarPerfil} loading={salvarPerfil.isPending} />

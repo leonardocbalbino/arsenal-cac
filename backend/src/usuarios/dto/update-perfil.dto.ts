@@ -1,4 +1,4 @@
-import { IsDateString, IsEnum, IsInt, IsOptional, IsString, Min } from 'class-validator';
+import { IsDateString, IsEnum, IsInt, IsOptional, IsString, Min, ValidateIf } from 'class-validator';
 import { Type } from 'class-transformer';
 import { CategoriaCac } from '@prisma/client';
 
@@ -28,4 +28,9 @@ export class UpdatePerfilDto {
   @IsInt()
   @Min(1)
   metaHabitualidade?: number | null;
+
+  /** AAAA-MM-DD; null apaga. */
+  @ValidateIf((_, v) => v !== null && v !== undefined && v !== '')
+  @IsDateString()
+  dataNascimento?: string | null;
 }

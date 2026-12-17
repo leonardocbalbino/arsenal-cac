@@ -21,7 +21,7 @@ export default function PrivacidadePage() {
           <strong>Conta:</strong> nome, e-mail e senha (guardada apenas como hash criptográfico — nunca em texto).
         </li>
         <li>
-          <strong>Perfil CAC:</strong> número e validade do CR, categoria (atirador, caçador, colecionador) e meta de habitualidade, se informados.
+          <strong>Perfil CAC:</strong> número e validade do CR, categoria (atirador, caçador, colecionador), meta de habitualidade e data de nascimento (usada só para contar o período de habitualidade), se informados.
         </li>
         <li>
           <strong>Acervo:</strong> armas (marca, modelo, calibre, número de série, categoria, CRAF e validade) e fotos que você anexar.

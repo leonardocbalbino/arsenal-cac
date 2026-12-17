@@ -3,7 +3,7 @@ import { timingSafeEqual } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
 import { AsaasService } from './asaas.service';
 import { ConfiguracoesService } from './configuracoes.service';
-import { planoDe } from './planos.service';
+import { origemPro, planoDe, proValidoAte } from './planos.service';
 
 export const PRECOS = { MENSAL: 9.9, ANUAL: 79.9 } as const;
 export type Ciclo = keyof typeof PRECOS;
@@ -52,8 +52,10 @@ export class AssinaturaService {
       }
     }
     return {
-      plano: u.role === 'ADMIN' ? 'PRO' : planoDe(u.proAte),
-      proAte: u.proAte,
+      plano: planoDe(u),
+      origem: origemPro(u),
+      proAte: proValidoAte(u),
+      cortesiaAte: u.cortesiaAte,
       precos: PRECOS,
       pagamentosDisponiveis,
       assinatura,

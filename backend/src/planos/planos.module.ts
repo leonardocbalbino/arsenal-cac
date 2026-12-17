@@ -9,6 +9,6 @@ import { ConfiguracoesService } from './configuracoes.service';
 @Module({
   providers: [PlanosService, AsaasService, AssinaturaService, ConfiguracoesService],
   controllers: [PlanosController],
-  exports: [PlanosService, ConfiguracoesService, AsaasService],
+  exports: [PlanosService, ConfiguracoesService, AsaasService, AssinaturaService],
 })
 export class PlanosModule {}

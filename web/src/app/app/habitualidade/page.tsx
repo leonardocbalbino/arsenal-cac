@@ -6,6 +6,7 @@ import { Badge, Card, FAB, MonoLabel, ScreenTitle, SegmentedControl } from '@/co
 import { listarSessoesTreino, obterStatusHabitualidade } from '@/api/sessoesTreino';
 import { baixarComprovanteHabitualidade } from '@/api/relatorios';
 import { colors, fonts, radius } from '@/lib/theme';
+import { formatFimPeriodo } from '@/lib/format';
 import { useToastStore, useTrainingSheetStore } from '@/store/uiStore';
 
 const MESES = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'];
@@ -106,6 +107,18 @@ export default function HabitualidadePage() {
         </div>
       </Card>
 
+      {status.data && (
+        <Card style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <MonoLabel style={{ fontSize: 10.5, letterSpacing: '0.16em', textTransform: 'uppercase' }}>Período oficial de contagem</MonoLabel>
+          <span style={{ fontSize: 14, color: colors.text }}>
+            {status.data.sessoesNoPeriodo} de {status.data.minimoSessoesExigido} sessões ·{' '}
+            {formatFimPeriodo(status.data.inicioPeriodo, status.data.periodoMeses, status.data.fimPeriodo)}
+          </span>
+          {status.data.descricaoPeriodo && <span style={{ fontSize: 12.5, color: colors.textMuted }}>{status.data.descricaoPeriodo}</span>}
+          {status.data.aviso && <span style={{ fontSize: 12.5, color: colors.warn, lineHeight: 1.45 }}>{status.data.aviso}</span>}
+        </Card>
+      )}
+
       <button
         onClick={gerarPdf}
         style={{
@@ -125,7 +138,7 @@ export default function HabitualidadePage() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
           <span style={{ fontSize: 14, fontWeight: 500, color: colors.text }}>Comprovante de habitualidade</span>
           <span style={{ fontSize: 11.5, color: colors.textMuted }}>
-            {periodo === 'semestre' ? 'PDF do semestre · pronto para fiscalização' : 'PDF dos últimos 12 meses · pronto para fiscalização'}
+            PDF do período oficial · pronto para fiscalização
           </span>
         </div>
         <span style={{ fontFamily: fonts.mono, fontWeight: 600, fontSize: 11, color: colors.accentText }}>GERAR</span>

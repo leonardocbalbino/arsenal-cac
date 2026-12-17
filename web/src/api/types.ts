@@ -24,6 +24,8 @@ export interface Usuario {
   metaHabitualidade: number | null;
   plano?: Plano;
   proAte?: string | null;
+  dataNascimento?: string | null;
+  origemPro?: 'ADMIN' | 'ASSINATURA' | 'CORTESIA' | null;
 }
 
 export type Plano = 'PRO' | 'GRATIS';
@@ -115,6 +117,15 @@ export interface StatusHabitualidade {
   faltam: number;
   inicioPeriodo: string;
   ultimaSessaoEm: string | null;
+  // Regra parametrizada no admin (ausentes em servidores antigos).
+  fimPeriodo?: string;
+  minimoPadrao?: number;
+  metaPropria?: boolean;
+  base?: string;
+  baseUsada?: string;
+  descricaoPeriodo?: string;
+  regraDescricao?: string;
+  aviso?: string | null;
 }
 
 export interface Municao {
@@ -156,6 +167,19 @@ export interface AdminStats {
   geradoEm: string;
   totalUsuarios: number;
   usuariosPro?: number;
+  planos?: {
+    pagantes: number;
+    mensal: number;
+    anual: number;
+    cortesias: number;
+    cortesiasVencendo30Dias: number;
+    mrr: number;
+    conversao: number;
+    noLimiteGratis: number;
+  };
+  funil?: { etapa: string; total: number }[];
+  inativos30Dias?: number;
+  habitualidade?: { regraDescricao: string; avaliados: number; emDia: number; atrasados: number; semBase: number };
   totalArmas: number;
   totalDocumentos: number;
   totalSessoesTreino: number;
@@ -187,6 +211,45 @@ export interface AdminUsuario {
   totalArmas: number;
   totalDocumentos: number;
   totalSessoes: number;
+  origemPro?: OrigemPro;
+  proAte?: string | null;
+  cortesiaAte?: string | null;
+  assinaturaCiclo?: string | null;
+}
+
+export type OrigemPro = 'ADMIN' | 'ASSINATURA' | 'CORTESIA' | null;
+export type FiltroPlano = 'ASSINATURA' | 'CORTESIA' | 'GRATIS' | 'ADMIN';
+
+export interface AdminUsuarioDetalhe {
+  id: string;
+  nome: string;
+  email: string;
+  role: Role;
+  crNumero: string | null;
+  crValidade: string | null;
+  categoriaCac: CategoriaCac | null;
+  dataNascimento: string | null;
+  metaHabitualidade: number | null;
+  criadoEm: string;
+  ultimoAcessoEm: string | null;
+  ultimaPlataforma: string | null;
+  proAte: string | null;
+  cortesiaAte: string | null;
+  cortesiaMotivo: string | null;
+  cortesiaConcedidaEm: string | null;
+  cortesiaSemPrazo: boolean;
+  assinaturaCiclo: string | null;
+  origemPro: OrigemPro;
+  temAssinatura: boolean;
+  assinatura: AssinaturaStatus['assinatura'];
+  armas: { id: string; marca: string; modelo: string; calibre: string; categoria: CategoriaArma; crafValidade: string | null; ativa: boolean; criadoEm: string }[];
+  documentos: { id: string; tipo: TipoDocumento; entidadeAlvo: EntidadeAlvo; dataValidade: string | null; temArquivo: boolean; arma: { marca: string; modelo: string } | null }[];
+  filiacoes: { clube: string; ativa: boolean; dataValidade: string | null }[];
+  totalSessoes: number;
+  sessoesRecentes: { id: string; data: string; municaoGastaQtd: number | null; clube: string | null; temComprovante: boolean }[];
+  municao: { calibre: string; saldo: number }[];
+  alertasAtivos: number;
+  habitualidade: StatusHabitualidade;
 }
 
 export interface AdminUsuariosPage {

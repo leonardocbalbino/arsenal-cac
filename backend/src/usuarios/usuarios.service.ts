@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { UpdatePerfilDto } from './dto/update-perfil.dto';
-import { planoDe } from '../planos/planos.service';
+import { origemPro, planoDe, proValidoAte } from '../planos/planos.service';
 import { AsaasService } from '../planos/asaas.service';
 
 @Injectable()
@@ -24,12 +24,16 @@ export class UsuariosService {
         fotoUrl: true,
         role: true,
         metaHabitualidade: true,
+        dataNascimento: true,
         criadoEm: true,
         proAte: true,
+        cortesiaAte: true,
       },
     });
     if (!usuario) throw new NotFoundException('Usuário não encontrado');
-    return { ...usuario, plano: usuario.role === 'ADMIN' ? 'PRO' : planoDe(usuario.proAte) };
+    const { cortesiaAte, ...resto } = usuario;
+    // proAte = fim do Pro mais distante (assinatura ou cortesia), assim apps antigos mostram a data certa.
+    return { ...resto, proAte: proValidoAte(usuario), plano: planoDe(usuario), origemPro: origemPro(usuario), cortesiaAte };
   }
 
   async updatePerfil(usuarioId: string, dto: UpdatePerfilDto) {
@@ -38,6 +42,8 @@ export class UsuariosService {
       data: {
         ...dto,
         crValidade: dto.crValidade ? new Date(dto.crValidade) : undefined,
+        dataNascimento:
+          dto.dataNascimento === undefined ? undefined : dto.dataNascimento ? new Date(`${dto.dataNascimento.slice(0, 10)}T00:00:00Z`) : null,
       },
       select: {
         id: true,
@@ -49,6 +55,7 @@ export class UsuariosService {
         fotoUrl: true,
         role: true,
         metaHabitualidade: true,
+        dataNascimento: true,
       },
     });
   }

@@ -10,7 +10,7 @@ import { obterStatusHabitualidade } from '@/api/sessoesTreino';
 import { listarVencimentos } from '@/api/documentos';
 import { saldoPorCalibre } from '@/api/municao';
 import { colors, fonts } from '@/lib/theme';
-import { diasRestantes, formatContagem, formatFimPeriodo, metaVencimento, tituloVencimento } from '@/lib/format';
+import { diasRestantes, formatContagem, formatFimPeriodo, metaVencimento, rotuloPeriodoHabitualidade, tituloVencimento } from '@/lib/format';
 import { useTrainingSheetStore } from '@/store/uiStore';
 import { Sk, SkLista } from '@/components/brand';
 
@@ -98,11 +98,11 @@ export default function DashboardPage() {
           <span style={{ fontSize: 44, fontWeight: 600, color: colors.text, lineHeight: '52px', letterSpacing: '-0.03em' }}>
             {hab?.sessoesNoPeriodo ?? '-'}
           </span>
-          <span style={{ fontSize: 14, color: colors.textMuted, paddingBottom: 9 }}>/ {hab?.minimoSessoesExigido ?? '-'} sessões no ano</span>
+          <span style={{ fontSize: 14, color: colors.textMuted, paddingBottom: 9 }}>/ {hab?.minimoSessoesExigido ?? '-'} sessões {rotuloPeriodoHabitualidade(hab)}</span>
         </div>
         <BarRow segments={barras} />
         <span style={{ fontSize: 12, color: colors.textMuted }}>
-          {`${formatFimPeriodo(hab.inicioPeriodo, hab.periodoMeses)} · comprovante gerado automaticamente`}
+          {`${formatFimPeriodo(hab.inicioPeriodo, hab.periodoMeses, hab.fimPeriodo)} · comprovante gerado automaticamente`}
         </span>
       </GradientCard>
       )}

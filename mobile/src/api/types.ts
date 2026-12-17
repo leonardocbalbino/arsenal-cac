@@ -22,6 +22,8 @@ export interface Usuario {
   metaHabitualidade: number | null;
   plano?: 'GRATIS' | 'PRO';
   proAte?: string | null;
+  dataNascimento?: string | null;
+  origemPro?: 'ADMIN' | 'ASSINATURA' | 'CORTESIA' | null;
 }
 
 export interface Arma {
@@ -95,6 +97,15 @@ export interface StatusHabitualidade {
   faltam: number;
   inicioPeriodo: string;
   ultimaSessaoEm: string | null;
+  // Regra parametrizada no admin (ausentes em servidores antigos).
+  fimPeriodo?: string;
+  minimoPadrao?: number;
+  metaPropria?: boolean;
+  base?: string;
+  baseUsada?: string;
+  descricaoPeriodo?: string;
+  regraDescricao?: string;
+  aviso?: string | null;
 }
 
 export interface Municao {

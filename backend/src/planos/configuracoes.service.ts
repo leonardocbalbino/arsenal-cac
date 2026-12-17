@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
+import { BasePeriodo, BASES, REGRA_PADRAO, RegraHabitualidade } from '../sessoes-treino/habitualidade.config';
 
 /** Chaves que o admin pode editar. Secretas ficam cifradas no banco e nunca voltam inteiras para a tela. */
 export const CHAVES = {
@@ -12,6 +13,10 @@ export const CHAVES = {
   'admob.bannerAndroid': { secreta: false },
   'admob.intersticialIos': { secreta: false },
   'admob.intersticialAndroid': { secreta: false },
+  'habitualidade.minimo': { secreta: false },
+  'habitualidade.periodoMeses': { secreta: false },
+  'habitualidade.base': { secreta: false }, // ver BASES em habitualidade.config
+  'habitualidade.dataFixa': { secreta: false }, // AAAA-MM-DD
 } as const;
 export type Chave = keyof typeof CHAVES;
 
@@ -79,6 +84,22 @@ export class ConfiguracoesService {
     this.cache = null;
   }
 
+  /** Regra de habitualidade vigente (painel admin), com o padrão legal quando nada foi salvo. */
+  async regraHabitualidade(): Promise<RegraHabitualidade> {
+    const v = await this.todas();
+    const inteiro = (s: string | undefined, padrao: number) => {
+      const n = Number(s);
+      return Number.isInteger(n) && n > 0 ? n : padrao;
+    };
+    const base = v.get('habitualidade.base') as BasePeriodo | undefined;
+    return {
+      minimo: inteiro(v.get('habitualidade.minimo'), REGRA_PADRAO.minimo),
+      periodoMeses: inteiro(v.get('habitualidade.periodoMeses'), REGRA_PADRAO.periodoMeses),
+      base: base && BASES.includes(base) ? base : REGRA_PADRAO.base,
+      dataFixa: v.get('habitualidade.dataFixa') || null,
+    };
+  }
+
   /** Visão para o painel: segredos só como "definido" + 4 últimos caracteres. */
   async paraAdmin() {
     const v = await this.todas();
@@ -97,6 +118,7 @@ export class ConfiguracoesService {
         intersticialIos: v.get('admob.intersticialIos') ?? '',
         intersticialAndroid: v.get('admob.intersticialAndroid') ?? '',
       },
+      habitualidade: await this.regraHabitualidade(),
     };
   }
 

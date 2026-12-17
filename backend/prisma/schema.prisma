@@ -58,6 +58,12 @@ model Usuario {
   asaasCustomerId     String?
   asaasSubscriptionId String?
   assinaturaCiclo     String? // MENSAL | ANUAL
+  // Cortesia Pro dada pelo admin: independe do Asaas (revogar não mexe no Pro pago).
+  cortesiaAte         DateTime?
+  cortesiaMotivo      String?
+  cortesiaConcedidaEm DateTime?
+  // Opcional: base da contagem de habitualidade quando a regra é pelo aniversário.
+  dataNascimento      DateTime?
   criadoEm     DateTime @default(now())
   atualizadoEm DateTime @updatedAt
 

@@ -13,8 +13,26 @@ const MENSAGENS: Record<RecursoPro, string> = {
   RELATORIO_MUNICAO: 'Os relatórios de munição são um recurso do plano Pro.',
 };
 
-export function planoDe(proAte: Date | null | undefined): 'PRO' | 'GRATIS' {
-  return proAte && proAte.getTime() > Date.now() ? 'PRO' : 'GRATIS';
+type DadosPlano = { proAte?: Date | null; cortesiaAte?: Date | null; role?: string | null };
+
+const ativo = (d?: Date | null) => !!d && d.getTime() > Date.now();
+
+/** Pro vem de três fontes: admin, assinatura paga (proAte, renovado pelo Asaas) ou cortesia do admin. */
+export function origemPro(u: DadosPlano): 'ADMIN' | 'ASSINATURA' | 'CORTESIA' | null {
+  if (u.role === 'ADMIN') return 'ADMIN';
+  if (ativo(u.proAte)) return 'ASSINATURA';
+  if (ativo(u.cortesiaAte)) return 'CORTESIA';
+  return null;
+}
+
+export function planoDe(u: DadosPlano): 'PRO' | 'GRATIS' {
+  return origemPro(u) ? 'PRO' : 'GRATIS';
+}
+
+/** Fim do acesso Pro mais distante entre assinatura e cortesia (o que o app mostra como "Pro até"). */
+export function proValidoAte(u: DadosPlano): Date | null {
+  const datas = [u.proAte, u.cortesiaAte].filter((d): d is Date => ativo(d));
+  return datas.length ? new Date(Math.max(...datas.map((d) => d.getTime()))) : (u.proAte ?? null);
 }
 
 @Injectable()
@@ -22,9 +40,9 @@ export class PlanosService {
   constructor(private readonly prisma: PrismaService) {}
 
   async isPro(usuarioId: string) {
-    const u = await this.prisma.usuario.findUnique({ where: { id: usuarioId }, select: { proAte: true, role: true } });
+    const u = await this.prisma.usuario.findUnique({ where: { id: usuarioId }, select: { proAte: true, cortesiaAte: true, role: true } });
     if (!u) throw new NotFoundException('Usuário não encontrado');
-    return u.role === 'ADMIN' || planoDe(u.proAte) === 'PRO';
+    return planoDe(u) === 'PRO';
   }
 
   /** Lança 403 com `code: 'PLANO_PRO'` — o app/web usa o código para mostrar o bloqueio do Pro. */

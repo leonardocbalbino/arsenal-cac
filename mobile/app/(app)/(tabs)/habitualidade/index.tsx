@@ -13,6 +13,7 @@ import {
 import { listarSessoesTreino, obterStatusHabitualidade } from '@/api/sessoesTreino';
 import { baixarComprovanteHabitualidade } from '@/api/relatorios';
 import { colors, fonts, radius } from '@/constants/theme';
+import { formatFimPeriodo } from '@/lib/format';
 import { useToastStore, useTrainingSheetStore } from '@/store/uiStore';
 
 const MESES = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'];
@@ -113,11 +114,27 @@ export default function HabitualidadeScreen() {
           </View>
         </Card>
 
+        {status.data && (
+          <Card style={{ gap: 6 }}>
+            <MonoLabel style={{ fontSize: 10.5, letterSpacing: ls(10.5, 0.16), textTransform: 'uppercase' }}>Período oficial de contagem</MonoLabel>
+            <Text style={{ fontSize: 14, fontFamily: fonts.sans, color: colors.text }}>
+              {status.data.sessoesNoPeriodo} de {status.data.minimoSessoesExigido} sessões ·{' '}
+              {formatFimPeriodo(status.data.inicioPeriodo, status.data.periodoMeses, status.data.fimPeriodo)}
+            </Text>
+            {!!status.data.descricaoPeriodo && (
+              <Text style={{ fontSize: 12.5, fontFamily: fonts.sans, color: colors.textMuted }}>{status.data.descricaoPeriodo}</Text>
+            )}
+            {!!status.data.aviso && (
+              <Text style={{ fontSize: 12.5, fontFamily: fonts.sans, color: colors.warn, lineHeight: 18 }}>{status.data.aviso}</Text>
+            )}
+          </Card>
+        )}
+
         <Pressable onPress={gerarPdf} style={styles.pdfCard}>
           <View style={{ gap: 3 }}>
             <Text style={{ fontSize: 14, fontFamily: fonts.sansMedium, color: colors.text }}>Comprovante de habitualidade</Text>
             <Text style={{ fontSize: 11.5, color: colors.textMuted, fontFamily: fonts.sans }}>
-              {periodo === 'semestre' ? 'PDF do semestre · pronto para fiscalização' : 'PDF dos últimos 12 meses · pronto para fiscalização'}
+              PDF do período oficial · pronto para fiscalização
             </Text>
           </View>
           <Text style={{ fontFamily: fonts.monoSemiBold, fontSize: 11, color: colors.accentText }}>GERAR</Text>

@@ -59,14 +59,24 @@ export function dateParaIso(date: Date): string {
   return `${y}-${m}-${d}`;
 }
 
-export function formatFimPeriodo(inicioPeriodoIso: string, periodoMeses: number): string {
+/** "Período encerra em 11 mar 2027". `fimPeriodoIso` é exclusivo (primeiro dia do próximo período). */
+export function formatFimPeriodo(inicioPeriodoIso: string, periodoMeses: number, fimPeriodoIso?: string): string {
   const inicio = new Date(inicioPeriodoIso);
-  if (periodoMeses === 12) {
-    return `Ano encerra em 31 dez ${inicio.getUTCFullYear()}`;
+  let fim: Date;
+  if (fimPeriodoIso) {
+    fim = new Date(fimPeriodoIso);
+  } else {
+    fim = new Date(inicio);
+    fim.setUTCMonth(fim.getUTCMonth() + periodoMeses);
   }
-  const fim = new Date(inicio);
-  fim.setUTCMonth(fim.getUTCMonth() + periodoMeses);
-  return `Semestre encerra em ${fim.getUTCDate()} ${MESES_MIN[fim.getUTCMonth()]} ${fim.getUTCFullYear()}`;
+  const ultimo = new Date(fim.getTime() - 86_400_000);
+  const anoCivil = inicio.getUTCMonth() === 0 && inicio.getUTCDate() === 1 && periodoMeses === 12;
+  return `${anoCivil ? 'Ano' : 'Período'} encerra em ${ultimo.getUTCDate()} ${MESES_MIN[ultimo.getUTCMonth()]} ${ultimo.getUTCFullYear()}`;
+}
+
+/** "no ano" quando a regra é o ano civil; "no período" nos demais casos. */
+export function rotuloPeriodoHabitualidade(s: { periodoMeses: number; baseUsada?: string } | undefined): string {
+  return !s || (s.periodoMeses === 12 && (s.baseUsada ?? 'ANO_CIVIL') === 'ANO_CIVIL') ? 'no ano' : 'no período';
 }
 
 export function formatContagem(dias: number | null): string {

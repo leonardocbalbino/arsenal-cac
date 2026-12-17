@@ -21,7 +21,7 @@ import { obterStatusHabitualidade } from '@/api/sessoesTreino';
 import { listarVencimentos } from '@/api/documentos';
 import { saldoPorCalibre } from '@/api/municao';
 import { colors, fonts } from '@/constants/theme';
-import { diasRestantes, formatContagem, formatFimPeriodo, metaVencimento, tituloVencimento } from '@/lib/format';
+import { diasRestantes, formatContagem, formatFimPeriodo, metaVencimento, rotuloPeriodoHabitualidade, tituloVencimento } from '@/lib/format';
 import { reagendarAlertasDocumentos, solicitarPermissaoNotificacoes } from '@/notifications/scheduleAlerts';
 import { useAlertasStore, useTrainingSheetStore } from '@/store/uiStore';
 
@@ -128,12 +128,12 @@ export default function DashboardScreen() {
               {hab?.sessoesNoPeriodo ?? '-'}
             </Text>
             <Text style={{ fontSize: 14, color: colors.textMuted, fontFamily: fonts.sans, paddingBottom: 9 }}>
-              / {hab?.minimoSessoesExigido ?? '-'} sessões no ano
+              / {hab?.minimoSessoesExigido ?? '-'} sessões {rotuloPeriodoHabitualidade(hab)}
             </Text>
           </View>
           <BarRow segments={barras} />
           <Text style={{ fontSize: 12, color: colors.textMuted, fontFamily: fonts.sans }}>
-            {`${formatFimPeriodo(hab.inicioPeriodo, hab.periodoMeses)} · comprovante gerado automaticamente`}
+            {`${formatFimPeriodo(hab.inicioPeriodo, hab.periodoMeses, hab.fimPeriodo)} · comprovante gerado automaticamente`}
           </Text>
         </GradientCard>
         )}

@@ -1,14 +1,33 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { ScreenTitle, LoadingState, MonoLabel } from '@/components/ui';
 import { StatTile, BarList, WeeklyBars } from '@/components/admin/Stats';
 import { getAdminStats, getAdminUsuarios } from '@/api/admin';
 import { ConfiguracoesSistema } from '@/components/admin/Configuracoes';
+import { RegraHabitualidadeCard } from '@/components/admin/Habitualidade';
 import { rotuloTipo } from '@/lib/format';
 import { colors, fonts } from '@/lib/theme';
-import type { TipoDocumento } from '@/api/types';
+import type { FiltroPlano, OrigemPro, TipoDocumento } from '@/api/types';
+
+const FILTROS: { valor: FiltroPlano | ''; rotulo: string }[] = [
+  { valor: '', rotulo: 'Todos' },
+  { valor: 'ASSINATURA', rotulo: 'Pro pago' },
+  { valor: 'CORTESIA', rotulo: 'Cortesia' },
+  { valor: 'GRATIS', rotulo: 'Grátis' },
+  { valor: 'ADMIN', rotulo: 'Admin' },
+];
+
+function rotuloPlano(origem: OrigemPro | undefined, ciclo?: string | null) {
+  if (origem === 'ASSINATURA') return { texto: ciclo === 'ANUAL' ? 'Pro anual' : ciclo === 'MENSAL' ? 'Pro mensal' : 'Pro', cor: colors.accentText };
+  if (origem === 'CORTESIA') return { texto: 'Cortesia', cor: colors.warn };
+  if (origem === 'ADMIN') return { texto: 'Admin', cor: colors.textMuted };
+  return { texto: 'Grátis', cor: colors.textMuted };
+}
+
+const brl = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
 const ROTULO_CATEGORIA: Record<string, string> = {
   ATIRADOR: 'Atirador',
@@ -48,6 +67,8 @@ function Secao({ titulo, children }: { titulo: string; children: React.ReactNode
 }
 
 function TabelaUsuarios() {
+  const router = useRouter();
+  const [plano, setPlano] = useState<FiltroPlano | ''>('');
   const [busca, setBusca] = useState('');
   const [buscaAplicada, setBuscaAplicada] = useState('');
   const [pagina, setPagina] = useState(1);
@@ -61,8 +82,8 @@ function TabelaUsuarios() {
   }, [busca]);
 
   const usuarios = useQuery({
-    queryKey: ['admin-usuarios', buscaAplicada, pagina],
-    queryFn: () => getAdminUsuarios({ busca: buscaAplicada || undefined, pagina }),
+    queryKey: ['admin-usuarios', buscaAplicada, pagina, plano],
+    queryFn: () => getAdminUsuarios({ busca: buscaAplicada || undefined, pagina, plano: plano || undefined }),
     placeholderData: keepPreviousData,
   });
 
@@ -87,6 +108,31 @@ function TabelaUsuarios() {
         />
         <span style={{ fontFamily: fonts.mono, fontSize: 12, color: colors.textMuted }}>{d ? `${d.total} usuário(s)` : ''}</span>
       </div>
+      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }} role="group" aria-label="Filtrar por plano">
+        {FILTROS.map((f) => (
+          <button
+            key={f.valor || 'todos'}
+            type="button"
+            aria-pressed={plano === f.valor}
+            onClick={() => {
+              setPlano(f.valor);
+              setPagina(1);
+            }}
+            style={{
+              padding: '6px 12px',
+              borderRadius: 9,
+              fontSize: 12.5,
+              fontWeight: 600,
+              border: `1px solid ${plano === f.valor ? colors.accentText : colors.borderSoft}`,
+              backgroundColor: plano === f.valor ? colors.accentWashBg : colors.surfaceRaised,
+              color: plano === f.valor ? colors.text : colors.textMuted,
+              cursor: 'pointer',
+            }}
+          >
+            {f.rotulo}
+          </button>
+        ))}
+      </div>
 
       <div style={{ overflowX: 'auto' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse' }}>
@@ -94,6 +140,7 @@ function TabelaUsuarios() {
             <tr>
               <th style={th}>Nome</th>
               <th style={th}>E-mail</th>
+              <th style={th}>Plano</th>
               <th style={th}>Categoria</th>
               <th style={th}>Cadastro</th>
               <th style={th}>Último acesso</th>
@@ -104,13 +151,24 @@ function TabelaUsuarios() {
             </tr>
           </thead>
           <tbody>
-            {d?.itens.map((u) => (
-              <tr key={u.id}>
+            {d?.itens.map((u) => {
+              const p = rotuloPlano(u.origemPro, u.assinaturaCiclo);
+              return (
+              <tr
+                key={u.id}
+                onClick={() => router.push(`/admin/usuarios/${u.id}`)}
+                style={{ cursor: 'pointer' }}
+                onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = colors.surfaceRaised)}
+                onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
+              >
                 <td style={td}>
-                  {u.nome}
+                  <a href={`/admin/usuarios/${u.id}`} onClick={(e) => e.preventDefault()} style={{ color: colors.text, textDecoration: 'none' }}>
+                    {u.nome}
+                  </a>
                   {u.role === 'ADMIN' && <span style={{ marginLeft: 6, fontFamily: fonts.mono, fontSize: 10, color: colors.accentText }}>ADMIN</span>}
                 </td>
                 <td style={{ ...td, color: colors.textMuted }}>{u.email}</td>
+                <td style={{ ...td, color: p.cor, fontWeight: 600, fontSize: 12.5 }}>{p.texto}</td>
                 <td style={td}>{ROTULO_CATEGORIA[u.categoriaCac ?? 'NAO_INFORMADA']}</td>
                 <td style={{ ...td, fontFamily: fonts.mono }}>{formatData(u.criadoEm)}</td>
                 <td style={td}>{formatRelativo(u.ultimoAcessoEm)}</td>
@@ -119,10 +177,11 @@ function TabelaUsuarios() {
                 <td style={tdNum}>{u.totalDocumentos}</td>
                 <td style={tdNum}>{u.totalSessoes}</td>
               </tr>
-            ))}
+              );
+            })}
             {d && d.itens.length === 0 && (
               <tr>
-                <td style={{ ...td, color: colors.textMuted }} colSpan={9}>
+                <td style={{ ...td, color: colors.textMuted }} colSpan={10}>
                   Nenhum usuário encontrado
                 </td>
               </tr>
@@ -175,6 +234,9 @@ export default function AdminPage() {
 
   const d = stats.data;
   const retencao = d.totalUsuarios > 0 ? Math.round((d.ativos30Dias / d.totalUsuarios) * 100) : 0;
+  const pl = d.planos;
+  const hab = d.habitualidade;
+  const pctHab = hab && hab.avaliados ? Math.round((hab.emDia / hab.avaliados) * 100) : 0;
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 26 }}>
@@ -187,8 +249,49 @@ export default function AdminPage() {
           <StatTile label="Novos (30 dias)" value={d.novosUsuarios30Dias} />
           <StatTile label="Ativos (7 dias)" value={d.ativos7Dias} />
           <StatTile label="Ativos (30 dias)" value={`${d.ativos30Dias} · ${retencao}%`} />
+          {d.inativos30Dias != null && <StatTile label="Sem acesso há 30+ dias" value={d.inativos30Dias} />}
         </div>
       </Secao>
+
+      {pl && (
+        <Secao titulo="Receita e planos">
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+            <StatTile label="Receita mensal (MRR)" value={brl(pl.mrr)} />
+            <StatTile label="Pagantes" value={`${pl.pagantes} · ${pl.conversao.toLocaleString('pt-BR')}%`} />
+            <StatTile label="Mensal · anual" value={`${pl.mensal} · ${pl.anual}`} />
+            <StatTile label="Cortesias ativas" value={pl.cortesias} />
+            <StatTile label="Cortesias vencem em 30d" value={pl.cortesiasVencendo30Dias} />
+            <StatTile label="Grátis no limite de armas" value={pl.noLimiteGratis} />
+          </div>
+          <span style={{ fontSize: 12, color: colors.textMuted }}>
+            MRR estimado pelos preços de tabela (anual ÷ 12). &quot;No limite&quot; = usuários grátis com 2 armas: os mais prováveis de assinar.
+          </span>
+        </Secao>
+      )}
+
+      {(d.funil || hab) && (
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 14 }}>
+          {d.funil && (
+            <BarList
+              title="Funil de ativação (usuários)"
+              items={d.funil.map((f) => ({
+                label: `${f.etapa}${d.totalUsuarios ? ` · ${Math.round((f.total / d.totalUsuarios) * 100)}%` : ''}`,
+                value: f.total,
+              }))}
+            />
+          )}
+          {hab && (
+            <BarList
+              title={`Habitualidade · ${pctHab}% em dia`}
+              items={[
+                { label: 'Em dia', value: hab.emDia },
+                { label: 'Atrasados', value: hab.atrasados },
+                { label: 'Sem a data que a regra pede', value: hab.semBase },
+              ]}
+            />
+          )}
+        </div>
+      )}
 
       <Secao titulo="Uso do app">
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
@@ -234,6 +337,7 @@ export default function AdminPage() {
 
       <Secao titulo="Configurações do sistema">
         <ConfiguracoesSistema />
+        <RegraHabitualidadeCard />
       </Secao>
 
       <Secao titulo="Usuários cadastrados">

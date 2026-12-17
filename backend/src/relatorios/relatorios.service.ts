@@ -1,11 +1,16 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import PDFDocument from 'pdfkit';
 import { PrismaService } from '../prisma/prisma.service';
-import { inicioAnoAtual, metaHabitualidade } from '../sessoes-treino/habitualidade.config';
+import { HabitualidadeService } from '../sessoes-treino/habitualidade.service';
+
+const dataBr = (d: Date) => d.toLocaleDateString('pt-BR', { timeZone: 'UTC' });
 
 @Injectable()
 export class RelatoriosService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly habitualidade: HabitualidadeService,
+  ) {}
 
   async dossieBuffer(usuarioId: string): Promise<Buffer> {
     const usuario = await this.prisma.usuario.findUnique({ where: { id: usuarioId } });
@@ -54,15 +59,12 @@ export class RelatoriosService {
   }
 
   async comprovanteHabitualidadeBuffer(usuarioId: string): Promise<Buffer> {
-    const usuario = await this.prisma.usuario.findUnique({ where: { id: usuarioId } });
-    if (!usuario) throw new NotFoundException('Usuário não encontrado');
-
+    const { usuario, periodo, minimo: minimoSessoes } = await this.habitualidade.periodoDoUsuario(usuarioId);
     const categoria = usuario.categoriaCac ?? 'ATIRADOR';
-    const minimoSessoes = metaHabitualidade(usuario);
-    const inicioPeriodo = inicioAnoAtual();
+    const ultimoDia = new Date(periodo.fim.getTime() - 86_400_000);
 
     const sessoes = await this.prisma.sessaoTreino.findMany({
-      where: { usuarioId, data: { gte: inicioPeriodo } },
+      where: { usuarioId, data: { gte: periodo.inicio, lt: periodo.fim } },
       include: { clube: true, armas: { include: { arma: true } } },
       orderBy: { data: 'asc' },
     });
@@ -74,7 +76,7 @@ export class RelatoriosService {
       doc.text(`CR: ${usuario.crNumero ?? '-'}`);
       doc.text(`Categoria: ${categoria}`);
       doc.text(
-        `Período analisado: ${inicioPeriodo.toLocaleDateString('pt-BR')} até ${new Date().toLocaleDateString('pt-BR')}`,
+        `Período analisado: ${dataBr(periodo.inicio)} a ${dataBr(ultimoDia)} (${periodo.descricao.toLowerCase()})`,
       );
       doc.text(`Sessões exigidas no período: ${minimoSessoes}`);
       doc.text(`Sessões registradas: ${sessoes.length}`);
@@ -86,7 +88,7 @@ export class RelatoriosService {
         const armasTexto = sessao.armas.map((sa) => `${sa.arma.marca} ${sa.arma.modelo}`).join(', ');
         doc
           .fontSize(11)
-          .text(`• ${sessao.data.toLocaleDateString('pt-BR')} — ${sessao.clube?.nome ?? 'Clube não informado'} — armas: ${armasTexto || '-'}`);
+          .text(`• ${dataBr(sessao.data)} — ${sessao.clube?.nome ?? 'Clube não informado'} — armas: ${armasTexto || '-'}`);
       });
     });
   }
